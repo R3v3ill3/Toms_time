@@ -81,6 +81,17 @@ a{color:inherit}
 .prompt[hidden]{display:none}
 .prompt button{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700;padding:12px}
 .prompt p{margin:0;font-size:13px;color:var(--muted)}
+.days{display:flex;gap:6px}
+.days button{flex:1 1 0;min-width:0;padding:8px 2px;font-size:13px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.days button small{font-size:11px;color:var(--muted)}
+.days button[aria-current="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.days button[aria-current="true"] small{color:var(--bg)}
+.pager{display:flex;gap:20px;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.pager::-webkit-scrollbar{display:none}
+.pager:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.page{flex:0 0 100%;min-width:0;scroll-snap-align:start;scroll-snap-stop:always;display:flex;flex-direction:column;gap:16px}
+.page>h2{margin:0;font-size:20px;text-wrap:balance}
+.page>p{margin:0;font-size:14px;color:var(--muted)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .card h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -112,6 +123,8 @@ html:not([data-theme="classic"]) .title{display:block}
 .face text{font-family:var(--body)}
 header button{flex:none;white-space:nowrap}
 html:not([data-theme="classic"]) .ends b{white-space:nowrap}
+html:not([data-theme="classic"]) .days button{min-height:0;padding:8px 2px;font-size:13px;letter-spacing:0;box-shadow:none}
+html:not([data-theme="classic"]) .days button:not([aria-current="true"]) small{color:inherit}
 .themepick{display:flex;justify-content:center;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
 .themepick select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
 
@@ -141,6 +154,7 @@ html[data-theme="steam"],html[data-theme="steam"] body{--bg:#1f150d;--ink:#f0e2c
 [data-theme="steam"] .note{font-style:italic}
 [data-theme="steam"] .card{border-radius:8px}
 [data-theme="steam"] .card h2{color:var(--accent)}
+[data-theme="steam"] .days button{font-size:9px;border-radius:10px}
 [data-theme="steam"] .card .lead{font-weight:400}
 
 /* Starship console */
@@ -151,9 +165,9 @@ html[data-theme="ship"],html[data-theme="ship"] body{--bg:#000;--ink:#fff3e0;--m
 [data-theme="ship"] main{position:relative;padding:44px 14px 46px 82px}
 [data-theme="ship"] main::before{content:"";position:absolute;left:10px;top:10px;bottom:10px;width:58px;border-radius:40px 0 0 40px;
   background:linear-gradient(#f5a04a 0 118px,#000 118px 122px,#c5a3f0 122px 190px,#000 190px 194px,#ffcfa0 194px 46%,#000 46% calc(46% + 4px),#8fb5ff calc(46% + 4px) 70%,#000 70% calc(70% + 4px),#c5a3f0 calc(70% + 4px) 84%,#000 84% calc(84% + 4px),#8fb5ff calc(84% + 4px))}
-[data-theme="ship"] main::after,[data-theme="ship"] .below::after{content:"";position:absolute;left:68px;right:10px;top:10px;height:20px;border-radius:0 10px 10px 0;
+[data-theme="ship"] main::after,[data-theme="ship"] footer::after{content:"";position:absolute;left:68px;right:10px;top:10px;height:20px;border-radius:0 10px 10px 0;
   background:linear-gradient(90deg,#f5a04a 0 60%,#000 60% calc(60% + 4px),#c5a3f0 calc(60% + 4px) 88%,#000 88% calc(88% + 4px),#e8705a calc(88% + 4px))}
-[data-theme="ship"] .below::after{top:auto;bottom:10px;background:linear-gradient(90deg,#8fb5ff 0 60%,#000 60% calc(60% + 4px),#ffcfa0 calc(60% + 4px) 88%,#000 88% calc(88% + 4px),#c5a3f0 calc(88% + 4px))}
+[data-theme="ship"] footer::after{top:auto;bottom:10px;background:linear-gradient(90deg,#8fb5ff 0 60%,#000 60% calc(60% + 4px),#ffcfa0 calc(60% + 4px) 88%,#000 88% calc(88% + 4px),#c5a3f0 calc(88% + 4px))}
 [data-theme="ship"] .title{text-align:right;font-weight:700;font-size:40px;color:var(--accent)}
 [data-theme="ship"] header{font-size:15px;align-items:center}
 [data-theme="ship"] button{font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#000;background:#c5a3f0;border:0;border-radius:22px;padding:10px 16px}
@@ -180,6 +194,10 @@ html[data-theme="ship"],html[data-theme="ship"] body{--bg:#000;--ink:#fff3e0;--m
 [data-theme="ship"] .card{border:0;border-radius:0;padding:0}
 [data-theme="ship"] .card h2{font-size:14px;color:#000;background:#c5a3f0;border-radius:14px 0 0 14px;padding:4px 8px 4px 12px}
 [data-theme="ship"] .card:nth-child(2) h2{background:#ffcfa0}
+[data-theme="ship"] .card:nth-child(3) h2{background:#f5a04a}
+[data-theme="ship"] .card:nth-child(4) h2{background:#8fb5ff}
+[data-theme="ship"] .days button{border-radius:12px}
+[data-theme="ship"] .page>h2{color:var(--accent)}
 
 /* Cartoon donut */
 html[data-theme="cartoon"],html[data-theme="cartoon"] body{--bg:#62c0f0;--ink:#1e1a2b;--muted:#1e1a2b;--onsky:#1e1a2b;--accent:#ff8fca;--tide:#2f7de0;--line:#1e1a2b;--panel:#fff;
@@ -189,6 +207,9 @@ html[data-theme="cartoon"][data-phase="night"],html[data-theme="cartoon"][data-p
 [data-theme="cartoon"] body{font-weight:500;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 300'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='40' cy='96' r='20'/%3E%3Ccircle cx='66' cy='84' r='26'/%3E%3Ccircle cx='96' cy='96' r='20'/%3E%3Crect x='40' y='96' width='56' height='20' rx='10'/%3E%3Ccircle cx='300' cy='150' r='16'/%3E%3Ccircle cx='322' cy='140' r='22'/%3E%3Ccircle cx='348' cy='150' r='17'/%3E%3Crect x='300' y='150' width='48' height='16' rx='8'/%3E%3Ccircle cx='336' cy='34' r='13'/%3E%3Ccircle cx='354' cy='26' r='17'/%3E%3Ccircle cx='374' cy='34' r='13'/%3E%3Crect x='336' y='34' width='38' height='13' rx='6'/%3E%3Ccircle cx='8' cy='236' r='18'/%3E%3Ccircle cx='30' cy='226' r='22'/%3E%3Ccircle cx='54' cy='238' r='16'/%3E%3Crect x='8' y='238' width='46' height='16' rx='8'/%3E%3C/g%3E%3C/svg%3E") center top/440px auto no-repeat}
 [data-theme="cartoon"] header,[data-theme="cartoon"] .prompt p,[data-theme="cartoon"] .msg,[data-theme="cartoon"] footer,[data-theme="cartoon"] .themepick{color:var(--onsky);font-weight:600}
 [data-theme="cartoon"] header{align-items:center}
+[data-theme="cartoon"] .page>h2,[data-theme="cartoon"] .page>p{color:var(--onsky)}
+[data-theme="cartoon"] .days button{border-width:2px;border-radius:12px}
+[data-theme="cartoon"] .page{box-sizing:border-box;padding:0 6px 6px 2px}
 [data-theme="cartoon"] .title{font-family:var(--display);font-weight:400;font-size:clamp(40px,13vw,52px);letter-spacing:.03em;text-transform:uppercase;color:#ffd521;-webkit-text-stroke:5px #1e1a2b;paint-order:stroke fill;text-shadow:4px 4px 0 #1e1a2b;transform:rotate(-2deg)}
 [data-theme="cartoon"] button{font-weight:700;background:#fff;border:3px solid #1e1a2b;border-radius:24px;box-shadow:3px 3px 0 #1e1a2b}
 [data-theme="cartoon"] header button,[data-theme="cartoon"] .prompt button{color:#1e1a2b;background:#ff8fca;border-color:#1e1a2b}
@@ -221,6 +242,8 @@ html[data-theme="cartoon"][data-phase="night"],html[data-theme="cartoon"][data-p
 [data-theme="cartoon"] .card{padding:0;gap:0;overflow:hidden}
 [data-theme="cartoon"] .card h2{font-family:var(--display);font-weight:400;font-size:16px;letter-spacing:.04em;color:#1e1a2b;background:#ffd521;border-bottom:3px solid #1e1a2b;padding:8px 10px 4px}
 [data-theme="cartoon"] .card:nth-child(2) h2{background:#ff8fca}
+[data-theme="cartoon"] .card:nth-child(3) h2{background:#9bd8ff}
+[data-theme="cartoon"] .card:nth-child(4) h2{background:#a6e39a}
 [data-theme="cartoon"] .card .lead{font-size:16px;padding:8px 10px 0}
 [data-theme="cartoon"] .card dl{font-size:13px;padding:6px 10px 10px}
 [data-theme="cartoon"] .card dd{font-family:var(--body);font-weight:700}
@@ -248,12 +271,16 @@ html[data-theme="cutout"][data-phase="night"],html[data-theme="cutout"][data-pha
 [data-theme="cutout"] .mk{stroke:none}
 [data-theme="cutout"] #dot .mk{fill:#ffd23c}
 [data-theme="cutout"] .x-pip{fill:#fff}
-[data-theme="cutout"] .ends{gap:12px;margin:0;padding:5px 0;font-size:13px;font-weight:800;color:#2b2118;background:var(--snow);box-shadow:0 0 0 100vmax var(--snow);clip-path:inset(-2px -100vmax)}
+[data-theme="cutout"] .ends{gap:12px;margin:0;font-size:13px;font-weight:800;color:#2b2118}
 [data-theme="cutout"] .ends div{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#f6a13a;border-radius:3px 6px 4px 5px;padding:3px 10px;box-shadow:2px 3px 0 var(--cut);transform:rotate(-1deg)}
 [data-theme="cutout"] .ends div:last-child{transform:rotate(.8deg)}
 [data-theme="cutout"] .ends.tide div{color:#fff;background:#174a8c}
 [data-theme="cutout"] .ends b,[data-theme="cutout"] .ends.tide b{font-weight:400;font-size:22px;color:inherit}
-[data-theme="cutout"] .below{display:flex;flex-direction:column;gap:16px;background:var(--snow);box-shadow:0 0 0 100vmax var(--snow);clip-path:inset(-18px -100vmax -100vmax)}
+[data-theme="cutout"] .pager{margin:0 -20px;padding-bottom:22px;background:var(--snow)}
+[data-theme="cutout"] .page{box-sizing:border-box;padding:0 20px}
+[data-theme="cutout"] .page:not(#page0){padding-top:18px}
+[data-theme="cutout"] .days button{font-size:15px}
+[data-theme="cutout"] .themepick,[data-theme="cutout"] footer{color:var(--onsky)}
 [data-theme="cutout"] .readout{background:#f28c28;border-radius:4px 9px 5px 8px;box-shadow:4px 5px 0 var(--cut);padding:12px;transform:rotate(-.8deg)}
 [data-theme="cutout"] .readout.tide{color:#fff;background:#2f6fb8;transform:rotate(.7deg)}
 [data-theme="cutout"] .dir{font-family:var(--display);font-weight:400;font-size:22px}
@@ -264,6 +291,8 @@ html[data-theme="cutout"][data-phase="night"],html[data-theme="cutout"][data-pha
 [data-theme="cutout"] .time span,[data-theme="cutout"] .note{font-weight:800;color:inherit}
 [data-theme="cutout"] .card{color:#fff;background:#23743a;border:0;border-radius:4px 8px 5px 7px;box-shadow:3px 4px 0 var(--cut);transform:rotate(-1deg)}
 [data-theme="cutout"] .card:nth-child(2){background:#c93a2b;transform:rotate(1deg)}
+[data-theme="cutout"] .card:nth-child(3){background:#2f6fb8}
+[data-theme="cutout"] .card:nth-child(4){background:#7a4a9c;transform:rotate(1deg)}
 [data-theme="cutout"] .card h2{font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:.03em;color:#fff}
 [data-theme="cutout"] .card dt{color:#fff}
 [data-theme="cutout"] .card dd{font-family:var(--body);font-weight:800}
@@ -296,6 +325,8 @@ html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;
 [data-theme="surf"] .card:nth-child(2){border-top-color:#2aa7a1}
 [data-theme="surf"] .card h2{color:var(--accent)}
 [data-theme="surf"] .card:nth-child(2) h2{color:var(--tide)}
+[data-theme="surf"] .days button{border-width:1px;border-radius:12px}
+[data-theme="surf"] .page>h2{font-family:var(--display);font-weight:400;color:var(--accent)}
 [data-theme="surf"] .card .lead{font-family:var(--display);font-weight:400}
 [data-theme="surf"] .card dd{font-family:var(--body);font-weight:700}
 </style>
@@ -325,6 +356,10 @@ html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;
     <p id="formmsg" role="status"></p>
   </form>
 
+  <nav class="days" id="days" aria-label="Choose a day"></nav>
+
+  <div class="pager" id="pager" tabindex="0" aria-label="Days, swipe sideways">
+  <div class="page" id="page0">
   <section class="face">
     <svg viewBox="0 0 320 180" aria-hidden="true">
       <defs><mask id="iced" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="180"><path class="sunp" d="M30 165 A130 130 0 0 1 290 165" stroke="#fff" stroke-width="20" fill="none" pathLength="1" stroke-dasharray="0 1"/></mask></defs>
@@ -335,6 +370,7 @@ html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;
         <circle cx="160" cy="165" r="45" fill="#24170e" stroke="#6b4a26" stroke-width="1.5"/>
       </g>
       <g class="x x-cutout">
+        <rect x="-20" y="-20" width="360" height="220" fill="var(--bg)"/>
         <polygon points="-18,166 41,98 74,135 121,84 176,149 218,107 267,157 296,126 338,166" fill="#aaa5d0"/>
         <polygon points="41,98 57,116 46,119 38,112 27,115" fill="#fff"/>
         <polygon points="121,84 140,107 128,112 119,103 109,110 104,103" fill="#fff"/>
@@ -434,10 +470,13 @@ html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;
     </div>
   </section>
 
+  </div>
+  </div>
+  </div>
+
   <div class="themepick"><label for="theme">Theme</label><select id="theme"></select></div>
 
   <footer>Tide heights are in metres from mean sea level. Not for navigation. Tides from <a href="https://tidesatlas.com/">TidesAtlas</a> (FES2022 model) and <a href="https://stormglass.io/">Stormglass</a>. Weather, surf, backup tides and place data from <a href="https://open-meteo.com/">Open-Meteo</a>.</footer>
-  </div>
 </main>
 
 <script>
@@ -543,11 +582,11 @@ function loadTides(){
   var fresh=key!==tide.key;
   tide.key=key; tide.fetched=Date.now();
   if(fresh){ tide.events=null; tide.error=""; }
-  var url="https://marine-api.open-meteo.com/v1/marine?latitude="+loc.lat.toFixed(4)+"&longitude="+loc.lng.toFixed(4)+"&hourly=sea_level_height_msl&timeformat=unixtime&past_days=2&forecast_days=3";
+  var url="https://marine-api.open-meteo.com/v1/marine?latitude="+loc.lat.toFixed(4)+"&longitude="+loc.lng.toFixed(4)+"&hourly=sea_level_height_msl&timeformat=unixtime&past_days=2&forecast_days=8";
   // First choice: our own /api/tides (TidesAtlas model at this spot, then Stormglass's nearest station).
   // Coordinates are rounded to 0.02 degrees so nearby users share one cached answer.
   var near="lat="+(Math.round(loc.lat*50)/50).toFixed(2)+"&lng="+(Math.round(loc.lng*50)/50).toFixed(2);
-  fetch("/api/tides?"+near).then(function(r){
+  fetch("/api/tides?v=2&"+near).then(function(r){
     if(!r.ok) throw new Error("api");
     return r.json();
   }).then(function(j){
@@ -574,7 +613,7 @@ function loadTides(){
       ?"No tide data for this spot. Tides only show for places on or near the coast."
       :"Tides could not be loaded. Check your connection.";
     tide.fetched=Date.now()-3*36e5+6e4; // try again in a minute
-  }).then(tick);
+  }).then(function(){ tick(); renderDays(); });
 }
 
 // Weather and surf right now for the chosen spot, from Open-Meteo, refreshed every 30 minutes.
@@ -622,6 +661,16 @@ function loadConditions(){
     $("wLead").textContent="Weather could not be loaded"; fill("wList",[]); cond.fetched=Date.now()-18e5+6e4;
   });
 
+  if(key!==daily.key){ daily.key=key; daily.w={}; daily.s={}; renderDays(); }
+  var tz="auto"; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"auto"}catch(e){}
+  var span="&timezone="+encodeURIComponent(tz)+"&forecast_days=8";
+  getJson("https://api.open-meteo.com/v1/forecast?"+at+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant"+span).then(function(j){
+    if(key===cond.key){ daily.w=byDate(j.daily); renderDays(); }
+  }).catch(function(){});
+  getJson("https://marine-api.open-meteo.com/v1/marine?"+at+"&daily=wave_height_max,wave_direction_dominant,wave_period_max,swell_wave_height_max,swell_wave_direction_dominant,swell_wave_period_max"+span).then(function(j){
+    if(key===cond.key){ daily.s=byDate(j.daily); renderDays(); }
+  }).catch(function(){});
+
   getJson("https://marine-api.open-meteo.com/v1/marine?"+at+"&current=wave_height,wave_direction,wave_period,swell_wave_height,swell_wave_direction,swell_wave_period,sea_surface_temperature").then(function(j){
     if(key!==cond.key) return;
     var c=j.current||{};
@@ -638,6 +687,98 @@ function loadConditions(){
     $("sLead").textContent=err&&err.message==="none"?"No surf data for this spot":"Surf could not be loaded";
     fill("sList",[]);
   });
+}
+
+// Look-ahead: one swipeable page per day. Page 0 is the live clock; the rest summarise a coming day.
+var DAYS=7, daily={key:"",w:{},s:{}}, builtFor="", activeDay=0;
+function dkey(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+function dayStart(i){ var d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+i); return d; }
+// Turns Open-Meteo's daily block ({time:[dates], name:[values]}) into {date: {name: value}}.
+function byDate(block){
+  var out={}; if(!block||!block.time) return out;
+  block.time.forEach(function(date,i){
+    var row={}; for(var k in block){ if(k!=="time") row[k]=block[k][i]; }
+    out[date]=row;
+  });
+  return out;
+}
+function make(tag, text, cls){ var e=document.createElement(tag); if(text!=null) e.textContent=text; if(cls) e.className=cls; return e; }
+function dayCard(title, lead, rows){
+  var c=make("div",null,"card"), dl=make("dl");
+  c.appendChild(make("h2",title)); c.appendChild(make("p",lead,"lead"));
+  rows.forEach(function(r){ if(r){ dl.appendChild(make("dt",r[0])); dl.appendChild(make("dd",r[1])); } });
+  c.appendChild(dl); return c;
+}
+function buildDays(){
+  var nav=$("days"), pager=$("pager");
+  nav.textContent="";
+  while(pager.children.length>1) pager.removeChild(pager.lastChild);
+  for(var i=0;i<DAYS;i++){
+    var d=dayStart(i), b=make("button"); b.type="button";
+    b.appendChild(make("span", i===0?"Today":d.toLocaleDateString([], {weekday:"short"})));
+    b.appendChild(make("small", String(d.getDate())));
+    b.setAttribute("aria-label", i===0?"Today":d.toLocaleDateString([], {weekday:"long",day:"numeric",month:"long"}));
+    b.addEventListener("click",(function(n){return function(){goDay(n)}})(i));
+    nav.appendChild(b);
+    if(i>0){ var pg=make("section",null,"page"); pg.id="page"+i; pager.appendChild(pg); }
+  }
+  builtFor=dkey(dayStart(0));
+  setActive(Math.min(activeDay,DAYS-1));
+  renderDays();
+}
+function renderDays(){
+  if(!loc||!builtFor) return;
+  for(var i=1;i<DAYS;i++){
+    var pg=$("page"+i); if(!pg) continue;
+    var d=dayStart(i), key=dkey(d), cards=make("div",null,"cards");
+    pg.textContent="";
+    pg.appendChild(make("h2", d.toLocaleDateString([], {weekday:"long",day:"numeric",month:"long"})));
+    pg.appendChild(make("p", i===1?"Tomorrow":"In "+i+" days"));
+
+    var sun=sunTimes(d.getTime()+12*36e5, loc.lat, loc.lng);
+    if(isNaN(sun.rise)) cards.appendChild(dayCard("Sun","No sunrise or sunset",[]));
+    else {
+      var mins=Math.round((sun.set-sun.rise)/6e4);
+      cards.appendChild(dayCard("Sun", Math.floor(mins/60)+" h "+pad(mins%60)+" min of daylight", [["Sunrise",hm(sun.rise)],["Sunset",hm(sun.set)]]));
+    }
+
+    var tides=(tide.events||[]).filter(function(e){ return dkey(new Date(e.t))===key; });
+    if(!tides.length) cards.appendChild(dayCard("Tides", tide.error?"No tide data here":(tide.events?"No tide times this far ahead":"Loading tides"), []));
+    else {
+      var highs=tides.filter(function(e){return e.type==="high tide"}).map(function(e){return hm(e.t)});
+      cards.appendChild(dayCard("Tides", highs.length?"High at "+highs.join(" and "):"No high tide", tides.map(function(e){
+        return [(e.type==="high tide"?"High ":"Low ")+hm(e.t), metres(e.h)];
+      })));
+    }
+
+    var w=daily.w[key];
+    if(!w||!has(w.temperature_2m_max)) cards.appendChild(dayCard("Weather","No forecast yet",[]));
+    else cards.appendChild(dayCard("Weather", Math.round(w.temperature_2m_max)+"° / "+(has(w.temperature_2m_min)?Math.round(w.temperature_2m_min)+"°":"")+", "+(SKY[w.weather_code]||"unknown").toLowerCase(), [
+      has(w.precipitation_probability_max)&&["Chance of rain",Math.round(w.precipitation_probability_max)+"%"],
+      has(w.wind_speed_10m_max)&&["Wind up to",Math.round(w.wind_speed_10m_max)+" km/h"+(has(w.wind_direction_10m_dominant)?" "+compass(w.wind_direction_10m_dominant):"")]
+    ]));
+
+    var s=daily.s[key];
+    if(!s||!has(s.wave_height_max)) cards.appendChild(dayCard("Surf","No forecast yet",[]));
+    else cards.appendChild(dayCard("Surf", "Up to "+s.wave_height_max.toFixed(1)+" m waves"+(has(s.wave_period_max)?" at "+Math.round(s.wave_period_max)+" s":""), [
+      has(s.wave_direction_dominant)&&["Waves from",compass(s.wave_direction_dominant)],
+      has(s.swell_wave_height_max)&&["Swell up to",s.swell_wave_height_max.toFixed(1)+" m"+(has(s.swell_wave_period_max)?" at "+Math.round(s.swell_wave_period_max)+" s":"")],
+      has(s.swell_wave_direction_dominant)&&["Swell from",compass(s.swell_wave_direction_dominant)]
+    ]));
+    pg.appendChild(cards);
+  }
+}
+function pageStep(){ return $("pager").clientWidth+20; }
+function setActive(i){
+  activeDay=i;
+  var chips=$("days").children;
+  for(var k=0;k<chips.length;k++) chips[k].setAttribute("aria-current", String(k===i));
+}
+function goDay(i){
+  i=Math.max(0,Math.min(DAYS-1,i));
+  var calm=false; try{calm=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
+  $("pager").scrollTo({left:i*pageStep(),behavior:calm?"auto":"smooth"});
+  setActive(i);
 }
 
 function hm(t){ return new Date(t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
@@ -667,6 +808,7 @@ function moveDot(dot, needle, cls, r, p){
 function tick(){
   if(!loc) return;
   var now=Date.now();
+  if(builtFor&&dkey(new Date())!==builtFor) buildDays();
 
   var st=countState(now, sunEvents(now,loc.lat,loc.lng));
   $("sunOut").hidden=!st; $("msg").hidden=!!st;
@@ -784,6 +926,19 @@ $("city").addEventListener("keydown",function(e){
     try{localStorage.setItem("sunclock-theme",t)}catch(e){}
   });
 })();
+
+var scrollTimer=0;
+$("pager").addEventListener("scroll",function(){
+  clearTimeout(scrollTimer);
+  scrollTimer=setTimeout(function(){ setActive(Math.max(0,Math.min(DAYS-1,Math.round($("pager").scrollLeft/pageStep())))); },80);
+});
+document.addEventListener("keydown",function(e){
+  var t=e.target&&e.target.tagName;
+  if(t==="INPUT"||t==="TEXTAREA") return;
+  if(e.key==="ArrowRight") goDay(activeDay+1);
+  else if(e.key==="ArrowLeft") goDay(activeDay-1);
+});
+buildDays();
 
 var saved=null;
 try{saved=JSON.parse(localStorage.getItem("sunclock-loc"))}catch(e){}
