@@ -22,7 +22,7 @@ function clean(list, timeKey, heightKey) {
 async function tidesAtlas(path, lat, lng, key) {
   const start = new Date(Date.now() - DAY * 1000).toISOString().slice(0, 10);
   const url = "https://tidesatlas.com/api/v1/" + path + "?lat=" + lat + "&lon=" + lng +
-    "&date=" + start + "&days=5" + (path === "tides/point" ? "&datum=MSL" : "");
+    "&date=" + start + "&days=9" + (path === "tides/point" ? "&datum=MSL" : "");
   const r = await fetch(url, { headers: { "X-API-Key": key, Accept: "application/json" } });
   if (!r.ok) throw new Error("tidesatlas " + path + " " + r.status);
   const j = await r.json();
@@ -39,7 +39,7 @@ async function tidesAtlas(path, lat, lng, key) {
 async function stormglass(lat, lng, key) {
   const now = Math.floor(Date.now() / 1000);
   const url = "https://api.stormglass.io/v2/tide/extremes/point?lat=" + lat + "&lng=" + lng +
-    "&start=" + (now - DAY) + "&end=" + (now + 4 * DAY);
+    "&start=" + (now - DAY) + "&end=" + (now + 8 * DAY);
   const r = await fetch(url, { headers: { Authorization: key, Accept: "application/json" } });
   if (!r.ok) throw new Error("stormglass " + r.status);
   const j = await r.json();
