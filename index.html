@@ -1,10 +1,40 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="classic">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tom’s Time</title>
+<meta name="theme-color" content="#dcebf5">
+<meta name="apple-mobile-web-app-title" content="Tom’s Time">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<script>
+// Themes: the choice is remembered in the browser and applied before first paint. Each theme's fonts load only when it is chosen.
+var THEMES={
+  classic:{name:"Classic",bar:"#dcebf5"},
+  steam:{name:"Steampunk",bar:"#1f150d",fonts:"Cinzel:wght@600;800&family=IM+Fell+English:ital@0;1&family=Special+Elite"},
+  ship:{name:"Starship",bar:"#000000",fonts:"Antonio:wght@400;600;700"},
+  cartoon:{name:"Cartoon donut",bar:"#62c0f0",fonts:"Fredoka:wght@500;600;700&family=Luckiest+Guy"},
+  cutout:{name:"Paper cutout",bar:"#7cc4ea",fonts:"Londrina+Solid:wght@400;900&family=Nunito:wght@600;800"},
+  surf:{name:"Sunset stripes",bar:"#10263b",fonts:"DM+Sans:wght@400;700&family=Righteous"}
+};
+function applyTheme(t){
+  if(!THEMES[t]) t="classic";
+  document.documentElement.dataset.theme=t;
+  var f=THEMES[t].fonts;
+  if(f&&!document.getElementById("font-"+t)){
+    var l=document.createElement("link"); l.id="font-"+t; l.rel="stylesheet";
+    l.href="https://fonts.googleapis.com/css2?family="+f+"&display=swap";
+    document.head.appendChild(l);
+  }
+  var m=document.querySelector('meta[name="theme-color"]'); if(m) m.content=THEMES[t].bar;
+  return t;
+}
+(function(){ var t="classic"; try{t=localStorage.getItem("sunclock-theme")||"classic"}catch(e){} applyTheme(t); })();
+</script>
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;600&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* Layout idea: one centred column. Two nested arcs are the clock face: the outer marker follows the sun,
@@ -73,10 +103,206 @@ input{font:inherit;font-family:var(--display);color:var(--ink);background:var(--
 .results button{text-align:left;display:flex;justify-content:space-between;gap:10px}
 .results button span{color:var(--muted);text-align:right}
 .results p{margin:0;color:var(--muted)}
+
+/* Themes. The html element carries data-theme; "classic" is the look above. Parts of the dial that only one theme uses are marked .x and switched on per theme. */
+.title{display:none;margin:0;text-align:center;line-height:1}
+html:not([data-theme="classic"]) .title{display:block}
+.x{display:none}
+.below{display:contents}
+.face text{font-family:var(--body)}
+header button{flex:none;white-space:nowrap}
+html:not([data-theme="classic"]) .ends b{white-space:nowrap}
+.themepick{display:flex;justify-content:center;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.themepick select{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 6px}
+
+/* Steampunk */
+html[data-theme="steam"],html[data-theme="steam"] body{--bg:#1f150d;--ink:#f0e2c4;--muted:#d9c9a3;--accent:#e0b95a;--tide:#6fc3b0;--line:#6b4a26;--panel:#2a1c11;--head:Cinzel,Georgia,serif;
+  --display:"Special Elite","Courier New",monospace;--body:"IM Fell English",Georgia,serif;color-scheme:dark}
+[data-theme="steam"] .x-steam{display:inline}
+[data-theme="steam"] main{width:calc(100% - 20px);max-width:420px;margin:10px auto;border:3px double #b8904a;border-radius:14px;padding:16px 14px 20px}
+[data-theme="steam"] .title{font-family:var(--head);font-weight:800;font-size:20px;letter-spacing:.22em;text-transform:uppercase;color:#24160a;background:#c9a24a;border:2px solid #7a5a22;border-radius:6px;padding:9px 12px;box-shadow:inset 0 2px 0 #e6c877,inset 0 -3px 0 #9a7730,0 3px 0 #0b0704}
+[data-theme="steam"] header{font-style:italic;font-size:15px;align-items:center}
+[data-theme="steam"] button{font-family:var(--head);font-weight:600;font-size:12px;letter-spacing:.08em;text-transform:uppercase;background:#5a2f1c;border:2px solid #b5683a;border-radius:22px;box-shadow:inset 0 1px 0 #c98a5c,0 2px 0 #0b0704;min-height:40px}
+[data-theme="steam"] .prompt button{background:#c9a24a;color:#24160a;border-color:#7a5a22}
+[data-theme="steam"] .results button{font-family:var(--body);font-size:15px;letter-spacing:0;text-transform:none;border-radius:8px}
+[data-theme="steam"] .trk{stroke:#4a3320;stroke-width:9}
+[data-theme="steam"] .legend{display:none}
+[data-theme="steam"] .base{stroke:#b8904a;stroke-width:2}
+[data-theme="steam"] .ends{gap:12px}
+[data-theme="steam"] .ends div{flex:1;border-bottom:1px solid var(--line);padding-bottom:4px}
+[data-theme="steam"] .ends b{font-weight:400;font-size:17px}
+[data-theme="steam"] .ends:not(.tide) b{color:var(--accent)}
+[data-theme="steam"] .readout{border:2px solid var(--c);border-radius:10px;background:var(--panel);padding:12px;box-shadow:inset 0 0 0 3px var(--bg)}
+[data-theme="steam"] .readout.tide{background:#14211e}
+[data-theme="steam"] .dir{font-family:var(--head);font-weight:600;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+[data-theme="steam"] .time{gap:10px}
+[data-theme="steam"] .time b{min-width:min(76px,19vw);text-align:center;font-weight:400;font-size:clamp(36px,12vw,46px);padding:12px 6px 6px;color:#24160a;background:#f0e2c4;border:3px solid var(--c);border-radius:8px;box-shadow:inset 0 8px 8px -4px #a8946a,inset 0 -8px 8px -4px #a8946a}
+[data-theme="steam"] .time span,[data-theme="steam"] .card h2{font-family:var(--head);font-weight:600}
+[data-theme="steam"] .note{font-style:italic}
+[data-theme="steam"] .card{border-radius:8px}
+[data-theme="steam"] .card h2{color:var(--accent)}
+[data-theme="steam"] .card .lead{font-weight:400}
+
+/* Starship console */
+html[data-theme="ship"],html[data-theme="ship"] body{--bg:#000;--ink:#fff3e0;--muted:#ffcfa0;--accent:#f5a04a;--tide:#8fb5ff;--line:#c5a3f0;--panel:#000;
+  --display:Antonio,"Arial Narrow",sans-serif;--body:Antonio,"Arial Narrow",sans-serif;color-scheme:dark}
+[data-theme="ship"] .x-ship{display:inline}
+[data-theme="ship"] body{text-transform:uppercase;letter-spacing:.04em}
+[data-theme="ship"] main{position:relative;padding:44px 14px 46px 82px}
+[data-theme="ship"] main::before{content:"";position:absolute;left:10px;top:10px;bottom:10px;width:58px;border-radius:40px 0 0 40px;
+  background:linear-gradient(#f5a04a 0 118px,#000 118px 122px,#c5a3f0 122px 190px,#000 190px 194px,#ffcfa0 194px 46%,#000 46% calc(46% + 4px),#8fb5ff calc(46% + 4px) 70%,#000 70% calc(70% + 4px),#c5a3f0 calc(70% + 4px) 84%,#000 84% calc(84% + 4px),#8fb5ff calc(84% + 4px))}
+[data-theme="ship"] main::after,[data-theme="ship"] .below::after{content:"";position:absolute;left:68px;right:10px;top:10px;height:20px;border-radius:0 10px 10px 0;
+  background:linear-gradient(90deg,#f5a04a 0 60%,#000 60% calc(60% + 4px),#c5a3f0 calc(60% + 4px) 88%,#000 88% calc(88% + 4px),#e8705a calc(88% + 4px))}
+[data-theme="ship"] .below::after{top:auto;bottom:10px;background:linear-gradient(90deg,#8fb5ff 0 60%,#000 60% calc(60% + 4px),#ffcfa0 calc(60% + 4px) 88%,#000 88% calc(88% + 4px),#c5a3f0 calc(88% + 4px))}
+[data-theme="ship"] .title{text-align:right;font-weight:700;font-size:40px;color:var(--accent)}
+[data-theme="ship"] header{font-size:15px;align-items:center}
+[data-theme="ship"] button{font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#000;background:#c5a3f0;border:0;border-radius:22px;padding:10px 16px}
+[data-theme="ship"] .prompt button{background:var(--accent);color:#000}
+[data-theme="ship"] .results button{background:#ffcfa0;border-radius:12px}
+[data-theme="ship"] .results button span{color:#000}
+[data-theme="ship"] form{border-width:2px;border-radius:18px}
+[data-theme="ship"] input{border-radius:14px}
+[data-theme="ship"] .trk,[data-theme="ship"] #done,[data-theme="ship"] #tdone{stroke-width:14;stroke-linecap:butt}
+[data-theme="ship"] .trk.st{stroke:#4a3018}
+[data-theme="ship"] .trk.tt{stroke:#1f2f55}
+[data-theme="ship"] .mk{fill:#fff3e0;stroke:#000;stroke-width:4}
+[data-theme="ship"] .base{stroke:#c5a3f0;stroke-width:3}
+[data-theme="ship"] .ends{gap:10px;font-weight:600}
+[data-theme="ship"] .ends div{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left}
+[data-theme="ship"] .ends span{color:#000;background:var(--accent);border-radius:14px 0 0 14px;padding:4px 8px 4px 12px}
+[data-theme="ship"] .ends.tide span{background:var(--tide)}
+[data-theme="ship"] .ends b,[data-theme="ship"] .ends.tide b{font-size:22px;color:var(--ink)}
+[data-theme="ship"] .dir{justify-content:flex-end;font-weight:600;color:var(--c)}
+[data-theme="ship"] .time{justify-content:flex-end}
+[data-theme="ship"] .time b{font-size:clamp(48px,17vw,68px);font-weight:700}
+[data-theme="ship"] .time span{font-size:13px;color:#c5a3f0}
+[data-theme="ship"] .note,[data-theme="ship"] footer{text-align:right}
+[data-theme="ship"] .card{border:0;border-radius:0;padding:0}
+[data-theme="ship"] .card h2{font-size:14px;color:#000;background:#c5a3f0;border-radius:14px 0 0 14px;padding:4px 8px 4px 12px}
+[data-theme="ship"] .card:nth-child(2) h2{background:#ffcfa0}
+
+/* Cartoon donut */
+html[data-theme="cartoon"],html[data-theme="cartoon"] body{--bg:#62c0f0;--ink:#1e1a2b;--muted:#1e1a2b;--onsky:#1e1a2b;--accent:#ff8fca;--tide:#2f7de0;--line:#1e1a2b;--panel:#fff;
+  --display:"Luckiest Guy",Impact,sans-serif;--body:Fredoka,"Trebuchet MS",sans-serif;color-scheme:light}
+html[data-theme="cartoon"][data-phase="night"],html[data-theme="cartoon"][data-phase="night"] body{--bg:#1d2b5e;--onsky:#fff}
+[data-theme="cartoon"] .x-cartoon,[data-theme="cartoon"] .x-pip{display:inline}
+[data-theme="cartoon"] body{font-weight:500;background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 390 300'%3E%3Cg fill='%23fff'%3E%3Ccircle cx='40' cy='96' r='20'/%3E%3Ccircle cx='66' cy='84' r='26'/%3E%3Ccircle cx='96' cy='96' r='20'/%3E%3Crect x='40' y='96' width='56' height='20' rx='10'/%3E%3Ccircle cx='300' cy='150' r='16'/%3E%3Ccircle cx='322' cy='140' r='22'/%3E%3Ccircle cx='348' cy='150' r='17'/%3E%3Crect x='300' y='150' width='48' height='16' rx='8'/%3E%3Ccircle cx='336' cy='34' r='13'/%3E%3Ccircle cx='354' cy='26' r='17'/%3E%3Ccircle cx='374' cy='34' r='13'/%3E%3Crect x='336' y='34' width='38' height='13' rx='6'/%3E%3Ccircle cx='8' cy='236' r='18'/%3E%3Ccircle cx='30' cy='226' r='22'/%3E%3Ccircle cx='54' cy='238' r='16'/%3E%3Crect x='8' y='238' width='46' height='16' rx='8'/%3E%3C/g%3E%3C/svg%3E") center top/440px auto no-repeat}
+[data-theme="cartoon"] header,[data-theme="cartoon"] .prompt p,[data-theme="cartoon"] .msg,[data-theme="cartoon"] footer,[data-theme="cartoon"] .themepick{color:var(--onsky);font-weight:600}
+[data-theme="cartoon"] header{align-items:center}
+[data-theme="cartoon"] .title{font-family:var(--display);font-weight:400;font-size:clamp(40px,13vw,52px);letter-spacing:.03em;text-transform:uppercase;color:#ffd521;-webkit-text-stroke:5px #1e1a2b;paint-order:stroke fill;text-shadow:4px 4px 0 #1e1a2b;transform:rotate(-2deg)}
+[data-theme="cartoon"] button{font-weight:700;background:#fff;border:3px solid #1e1a2b;border-radius:24px;box-shadow:3px 3px 0 #1e1a2b}
+[data-theme="cartoon"] header button,[data-theme="cartoon"] .prompt button{color:#1e1a2b;background:#ff8fca;border-color:#1e1a2b}
+[data-theme="cartoon"] form,[data-theme="cartoon"] .card,[data-theme="cartoon"] .readout{background:#fff;border:3px solid #1e1a2b;border-radius:18px;box-shadow:4px 4px 0 #1e1a2b}
+[data-theme="cartoon"] input{font-family:var(--body);background:#fff;border:2px solid #1e1a2b}
+[data-theme="cartoon"] .face text{fill:var(--onsky);font-weight:700}
+[data-theme="cartoon"] .trk,[data-theme="cartoon"] #done,[data-theme="cartoon"] #tdone{stroke-linecap:butt}
+[data-theme="cartoon"] .trk.st{stroke:#eeb056;stroke-width:26}
+[data-theme="cartoon"] #done{stroke-width:16}
+[data-theme="cartoon"] .trk.tt{stroke:#d6f0ff;stroke-width:14}
+[data-theme="cartoon"] #tdone{stroke-width:14}
+[data-theme="cartoon"] .turnl{display:none}
+[data-theme="cartoon"] .base{stroke:#1e1a2b;stroke-width:4;stroke-linecap:round}
+[data-theme="cartoon"] .mk{stroke:#1e1a2b;stroke-width:3}
+[data-theme="cartoon"] #dot .mk{fill:#ffd521}
+[data-theme="cartoon"] #tdot .mk{fill:#fff}
+[data-theme="cartoon"] .ends{gap:10px;font-size:13px;font-weight:600;color:#1e1a2b}
+[data-theme="cartoon"] .ends div{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#ffd521;border:3px solid #1e1a2b;border-radius:12px;padding:4px 10px}
+[data-theme="cartoon"] .ends div:last-child,[data-theme="cutout"] .ends div:last-child{align-items:flex-end}
+[data-theme="cartoon"] .ends.tide div{background:#d6f0ff}
+[data-theme="cartoon"] .ends b,[data-theme="cartoon"] .ends.tide b{font-weight:400;font-size:19px;color:#1e1a2b;padding-top:3px}
+[data-theme="cartoon"] .readout{padding:12px}
+[data-theme="cartoon"] #sunOut{transform:rotate(-.6deg)}
+[data-theme="cartoon"] #tideOut{transform:rotate(.6deg)}
+[data-theme="cartoon"] .dir svg path{stroke:#1e1a2b;stroke-width:2;stroke-linejoin:round}
+[data-theme="cartoon"] .time{gap:10px}
+[data-theme="cartoon"] .time b{min-width:min(82px,21vw);text-align:center;font-weight:400;font-size:clamp(40px,13vw,52px);padding:10px 4px 2px;background:#ffd521;border:3px solid #1e1a2b;border-radius:14px}
+[data-theme="cartoon"] .readout.tide .time b{background:#9bd8ff}
+[data-theme="cartoon"] .time span{font-weight:700}
+[data-theme="cartoon"] .card{padding:0;gap:0;overflow:hidden}
+[data-theme="cartoon"] .card h2{font-family:var(--display);font-weight:400;font-size:16px;letter-spacing:.04em;color:#1e1a2b;background:#ffd521;border-bottom:3px solid #1e1a2b;padding:8px 10px 4px}
+[data-theme="cartoon"] .card:nth-child(2) h2{background:#ff8fca}
+[data-theme="cartoon"] .card .lead{font-size:16px;padding:8px 10px 0}
+[data-theme="cartoon"] .card dl{font-size:13px;padding:6px 10px 10px}
+[data-theme="cartoon"] .card dd{font-family:var(--body);font-weight:700}
+
+/* Paper cutout */
+html[data-theme="cutout"],html[data-theme="cutout"] body{--bg:#7cc4ea;--ink:#2b2118;--muted:#2b2118;--onsky:#2b2118;--accent:#f28c28;--tide:#174a8c;--line:#2b2118;--panel:#fff;--snow:#f4f8fb;--cut:rgba(20,30,50,.32);
+  --display:"Londrina Solid",Impact,sans-serif;--body:Nunito,"Trebuchet MS",sans-serif;color-scheme:light}
+html[data-theme="cutout"][data-phase="night"],html[data-theme="cutout"][data-phase="night"] body{--bg:#1c2a55;--onsky:#fff}
+[data-theme="cutout"] .x-cutout,[data-theme="cutout"] .x-pip{display:inline}
+[data-theme="cutout"] body{font-weight:600}
+[data-theme="cutout"] .title{width:fit-content;margin:0 auto;font-family:var(--display);font-weight:900;font-size:clamp(36px,11vw,44px);letter-spacing:.04em;text-transform:uppercase;color:#fff;background:#c93a2b;padding:6px 22px 4px;border-radius:3px 7px 4px 6px;box-shadow:3px 4px 0 var(--cut);transform:rotate(-2deg)}
+[data-theme="cutout"] header{align-items:center;font-weight:800;color:var(--onsky)}
+[data-theme="cutout"] .prompt p{color:var(--onsky)}
+[data-theme="cutout"] button{font-family:var(--display);font-size:18px;letter-spacing:.03em;color:#fff;background:#23743a;border:0;border-radius:4px 8px 5px 7px;box-shadow:3px 4px 0 var(--cut)}
+[data-theme="cutout"] .prompt button{color:#fff;background:#c93a2b}
+[data-theme="cutout"] .results button span{color:#fff}
+[data-theme="cutout"] form{background:#fff;border:0;border-radius:4px 9px 5px 8px;box-shadow:4px 5px 0 var(--cut)}
+[data-theme="cutout"] input{font-family:var(--body);background:var(--snow)}
+[data-theme="cutout"] .face svg{width:calc(100% + 40px);margin:0 -20px}
+[data-theme="cutout"] .face text{font-family:var(--display);font-size:14px;fill:var(--onsky)}
+[data-theme="cutout"] .trk,[data-theme="cutout"] #done,[data-theme="cutout"] #tdone{stroke-width:8;stroke-linecap:butt}
+[data-theme="cutout"] .trk{stroke:#fff}
+[data-theme="cutout"] .turnl{stroke:var(--onsky)}
+[data-theme="cutout"] .base{display:none}
+[data-theme="cutout"] .mk{stroke:none}
+[data-theme="cutout"] #dot .mk{fill:#ffd23c}
+[data-theme="cutout"] .x-pip{fill:#fff}
+[data-theme="cutout"] .ends{gap:12px;margin:0;padding:5px 0;font-size:13px;font-weight:800;color:#2b2118;background:var(--snow);box-shadow:0 0 0 100vmax var(--snow);clip-path:inset(-2px -100vmax)}
+[data-theme="cutout"] .ends div{flex:1;display:flex;flex-direction:column;align-items:flex-start;text-align:left;background:#f6a13a;border-radius:3px 6px 4px 5px;padding:3px 10px;box-shadow:2px 3px 0 var(--cut);transform:rotate(-1deg)}
+[data-theme="cutout"] .ends div:last-child{transform:rotate(.8deg)}
+[data-theme="cutout"] .ends.tide div{color:#fff;background:#174a8c}
+[data-theme="cutout"] .ends b,[data-theme="cutout"] .ends.tide b{font-weight:400;font-size:22px;color:inherit}
+[data-theme="cutout"] .below{display:flex;flex-direction:column;gap:16px;background:var(--snow);box-shadow:0 0 0 100vmax var(--snow);clip-path:inset(-18px -100vmax -100vmax)}
+[data-theme="cutout"] .readout{background:#f28c28;border-radius:4px 9px 5px 8px;box-shadow:4px 5px 0 var(--cut);padding:12px;transform:rotate(-.8deg)}
+[data-theme="cutout"] .readout.tide{color:#fff;background:#2f6fb8;transform:rotate(.7deg)}
+[data-theme="cutout"] .dir{font-family:var(--display);font-weight:400;font-size:22px}
+[data-theme="cutout"] .dir svg path{fill:currentColor}
+[data-theme="cutout"] .time{gap:12px}
+[data-theme="cutout"] .time b{min-width:min(80px,20vw);text-align:center;font-weight:900;font-size:clamp(42px,14vw,54px);padding:6px 4px;color:#2b2118;background:#fff;border-radius:3px 6px 4px 5px;box-shadow:2px 3px 0 var(--cut);transform:rotate(-2deg)}
+[data-theme="cutout"] .time div:nth-child(2) b{transform:rotate(1.5deg)}
+[data-theme="cutout"] .time span,[data-theme="cutout"] .note{font-weight:800;color:inherit}
+[data-theme="cutout"] .card{color:#fff;background:#23743a;border:0;border-radius:4px 8px 5px 7px;box-shadow:3px 4px 0 var(--cut);transform:rotate(-1deg)}
+[data-theme="cutout"] .card:nth-child(2){background:#c93a2b;transform:rotate(1deg)}
+[data-theme="cutout"] .card h2{font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:.03em;color:#fff}
+[data-theme="cutout"] .card dt{color:#fff}
+[data-theme="cutout"] .card dd{font-family:var(--body);font-weight:800}
+
+/* Sunset stripes */
+html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;--muted:#c3d0db;--accent:#f2b134;--tide:#7fd6cf;--line:#35566f;--panel:#1a3854;
+  --display:Righteous,Impact,sans-serif;--body:"DM Sans",system-ui,sans-serif;color-scheme:dark}
+[data-theme="surf"] .x-surf,[data-theme="surf"] .x-pip{display:inline}
+[data-theme="surf"] .title{text-align:left;font-family:var(--display);font-weight:400;font-size:36px;color:var(--accent)}
+[data-theme="surf"] header{align-items:center}
+[data-theme="surf"] button{font-weight:700;background:transparent;border:2px solid var(--ink);border-radius:24px}
+[data-theme="surf"] .prompt button{background:var(--accent);border-color:var(--accent)}
+[data-theme="surf"] .results button{border:1px solid var(--line);border-radius:12px}
+[data-theme="surf"] .trk,[data-theme="surf"] #done,[data-theme="surf"] #tdone{stroke-width:8;stroke-linecap:butt}
+[data-theme="surf"] .trk{stroke:#1f3d59}
+[data-theme="surf"] .mk{fill:#fbeed3;stroke:#10263b}
+[data-theme="surf"] .x-pip{fill:#2aa7a1}
+[data-theme="surf"] .base{stroke:#fbeed3;stroke-width:3}
+[data-theme="surf"] .ends span{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+[data-theme="surf"] .ends.tide span{color:var(--tide)}
+[data-theme="surf"] .ends b,[data-theme="surf"] .ends.tide b{font-weight:400;font-size:20px;color:var(--ink)}
+[data-theme="surf"] .readout{padding-top:26px;background:linear-gradient(#f2b134 0 4px,#ed6a2c 4px 8px,#c8402a 8px 12px,transparent 12px)}
+[data-theme="surf"] .readout.tide{padding-top:22px;background:linear-gradient(#7fd6cf 0 4px,#2aa7a1 4px 8px,transparent 8px)}
+[data-theme="surf"] .dir{justify-content:flex-start;color:var(--c)}
+[data-theme="surf"] .time{justify-content:flex-start;gap:0}
+[data-theme="surf"] .time div{flex:1;align-items:flex-start}
+[data-theme="surf"] .time b{font-weight:400;font-size:clamp(54px,19vw,78px);line-height:.95}
+[data-theme="surf"] .note,[data-theme="surf"] footer{text-align:left}
+[data-theme="surf"] .card{border:0;border-top:5px solid var(--accent);border-radius:16px}
+[data-theme="surf"] .card:nth-child(2){border-top-color:#2aa7a1}
+[data-theme="surf"] .card h2{color:var(--accent)}
+[data-theme="surf"] .card:nth-child(2) h2{color:var(--tide)}
+[data-theme="surf"] .card .lead{font-family:var(--display);font-weight:400}
+[data-theme="surf"] .card dd{font-family:var(--body);font-weight:700}
 </style>
 </head>
 <body data-phase="day">
 <main>
+  <h1 class="title">Tom’s Time</h1>
   <header>
     <span id="place">Finding your location</span>
     <button type="button" id="toggle" aria-expanded="false" aria-controls="locform">Set location</button>
@@ -101,17 +327,59 @@ input{font:inherit;font-family:var(--display);color:var(--ink);background:var(--
 
   <section class="face">
     <svg viewBox="0 0 320 180" aria-hidden="true">
-      <line x1="10" y1="165" x2="310" y2="165" stroke="var(--line)" stroke-width="1.5"/>
-      <path d="M30 165 A130 130 0 0 1 290 165" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
-      <path id="done" d="M30 165 A130 130 0 0 1 290 165" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1"/>
-      <path d="M66 165 A94 94 0 0 1 254 165" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
-      <path id="tdone" d="M66 165 A94 94 0 0 1 254 165" fill="none" stroke="var(--tide)" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1"/>
-      <line x1="160" y1="24" x2="160" y2="82" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 4"/>
-      <text x="160" y="16" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="Red Hat Text, sans-serif">turn</text>
-      <text x="160" y="118" text-anchor="middle" font-size="12" fill="var(--accent)" font-family="Red Hat Text, sans-serif">outer ring: sun</text>
-      <text x="160" y="136" text-anchor="middle" font-size="12" fill="var(--tide)" font-family="Red Hat Text, sans-serif">inner ring: tide</text>
-      <circle id="tdot" cx="66" cy="165" r="8" fill="var(--tide)" stroke="var(--bg)" stroke-width="3" visibility="hidden"/>
-      <circle id="dot" cx="30" cy="165" r="10" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/>
+      <defs><mask id="iced" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="180"><path class="sunp" d="M30 165 A130 130 0 0 1 290 165" stroke="#fff" stroke-width="20" fill="none" pathLength="1" stroke-dasharray="0 1"/></mask></defs>
+      <g class="x x-steam" fill="none">
+        <circle cx="160" cy="165" r="142" stroke="#3b2816" stroke-width="7" stroke-dasharray="7 6"/>
+        <circle cx="160" cy="165" r="138" fill="#170f09" stroke="#6b4a26" stroke-width="1.5"/>
+        <circle cx="160" cy="165" r="52" stroke="#3b2816" stroke-width="8" stroke-dasharray="6 5"/>
+        <circle cx="160" cy="165" r="45" fill="#24170e" stroke="#6b4a26" stroke-width="1.5"/>
+      </g>
+      <g class="x x-cutout">
+        <polygon points="-18,166 41,98 74,135 121,84 176,149 218,107 267,157 296,126 338,166" fill="#aaa5d0"/>
+        <polygon points="41,98 57,116 46,119 38,112 27,115" fill="#fff"/>
+        <polygon points="121,84 140,107 128,112 119,103 109,110 104,103" fill="#fff"/>
+        <polygon points="218,107 232,123 222,126 215,119 206,121" fill="#fff"/>
+      </g>
+      <g class="x x-cartoon" fill="none" stroke="#1e1a2b"><path d="M30 165 A130 130 0 0 1 290 165" stroke-width="32"/><path d="M66 165 A94 94 0 0 1 254 165" stroke-width="20"/></g>
+      <line class="base" x1="10" y1="165" x2="310" y2="165" stroke="var(--line)" stroke-width="1.5"/>
+      <path class="trk st" d="M30 165 A130 130 0 0 1 290 165" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+      <path class="trk st x x-surf" d="M39 165 A121 121 0 0 1 281 165" fill="none"/>
+      <path class="trk st x x-surf" d="M48 165 A112 112 0 0 1 272 165" fill="none"/>
+      <path class="sunp x x-cartoon" d="M30 165 A130 130 0 0 1 290 165" stroke="#1e1a2b" stroke-width="22" fill="none" pathLength="1" stroke-dasharray="0 1"/>
+      <path id="done" class="sunp" d="M30 165 A130 130 0 0 1 290 165" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="0 1"/>
+      <path class="sunp x x-surf" d="M39 165 A121 121 0 0 1 281 165" stroke="#ed6a2c" stroke-width="8" fill="none" pathLength="1" stroke-dasharray="0 1"/>
+      <path class="sunp x x-surf" d="M48 165 A112 112 0 0 1 272 165" stroke="#c8402a" stroke-width="8" fill="none" pathLength="1" stroke-dasharray="0 1"/>
+      <g class="x x-cartoon" mask="url(#iced)" stroke-width="4" stroke-linecap="round"><line x1="32.6" y1="153.2" x2="38.6" y2="153.2" stroke="#ffffff"/><line x1="27.8" y1="134.0" x2="30.2" y2="139.5" stroke="#ffd521"/><line x1="40.1" y1="121.0" x2="35.9" y2="125.3" stroke="#2f7de0"/><line x1="35.6" y1="105.4" x2="41.2" y2="107.5" stroke="#57b947"/><line x1="53.6" y1="94.4" x2="53.8" y2="100.4" stroke="#ffffff"/><line x1="61.3" y1="80.9" x2="55.8" y2="83.4" stroke="#ffd521"/><line x1="71.0" y1="73.1" x2="75.4" y2="77.1" stroke="#2f7de0"/><line x1="79.9" y1="55.5" x2="78.0" y2="61.1" stroke="#57b947"/><line x1="97.6" y1="53.6" x2="91.6" y2="54.0" stroke="#ffffff"/><line x1="104.4" y1="38.7" x2="107.1" y2="44.0" stroke="#ffd521"/><line x1="125.3" y1="42.2" x2="121.4" y2="46.8" stroke="#2f7de0"/><line x1="134.0" y1="35.2" x2="139.8" y2="36.9" stroke="#57b947"/><line x1="152.3" y1="37.2" x2="152.9" y2="43.2" stroke="#ffffff"/><line x1="170.5" y1="29.8" x2="165.3" y2="32.7" stroke="#ffd521"/><line x1="180.4" y1="36.2" x2="185.1" y2="39.9" stroke="#2f7de0"/><line x1="200.1" y1="32.9" x2="198.5" y2="38.7" stroke="#57b947"/><line x1="213.6" y1="49.2" x2="207.7" y2="50.0" stroke="#ffffff"/><line x1="224.9" y1="49.5" x2="227.9" y2="54.6" stroke="#ffd521"/><line x1="237.4" y1="63.0" x2="233.9" y2="67.9" stroke="#2f7de0"/><line x1="250.1" y1="67.9" x2="256.0" y2="69.3" stroke="#57b947"/><line x1="259.4" y1="80.4" x2="260.4" y2="86.4" stroke="#ffffff"/><line x1="276.4" y1="90.9" x2="271.4" y2="94.2" stroke="#ffd521"/><line x1="271.0" y1="108.7" x2="276.0" y2="112.0" stroke="#2f7de0"/><line x1="284.5" y1="119.5" x2="283.3" y2="125.4" stroke="#57b947"/><line x1="285.1" y1="138.0" x2="279.3" y2="139.3" stroke="#ffffff"/><line x1="291.7" y1="149.9" x2="295.1" y2="154.8" stroke="#ffd521"/></g>
+      <path class="trk tt" d="M66 165 A94 94 0 0 1 254 165" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+      <path class="trk tt x x-surf" d="M75 165 A85 85 0 0 1 245 165" fill="none"/>
+      <path id="tdone" class="tidep" d="M66 165 A94 94 0 0 1 254 165" stroke="var(--tide)" stroke-width="5" stroke-linecap="round" fill="none" pathLength="1" stroke-dasharray="0 1"/>
+      <path class="tidep x x-surf" d="M75 165 A85 85 0 0 1 245 165" stroke="#2aa7a1" stroke-width="8" fill="none" pathLength="1" stroke-dasharray="0 1"/>
+      <path class="x x-ship" d="M30 165 A130 130 0 0 1 290 165" fill="none" stroke="#000" stroke-width="16" stroke-dasharray="2.82 14.2" stroke-dashoffset="-14.2"/>
+      <path class="x x-ship" d="M66 165 A94 94 0 0 1 254 165" fill="none" stroke="#000" stroke-width="16" stroke-dasharray="2.8 13.61" stroke-dashoffset="-13.61"/>
+      <line class="turnl" x1="160" y1="24" x2="160" y2="82" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <text x="160" y="16" text-anchor="middle" font-size="12" fill="var(--muted)">turn</text>
+      <text class="legend" x="160" y="118" text-anchor="middle" font-size="12" fill="var(--accent)">outer ring: sun</text>
+      <text class="legend" x="160" y="136" text-anchor="middle" font-size="12" fill="var(--tide)">inner ring: tide</text>
+      <g class="x x-cutout">
+        <path d="M-18 182 L-18 164 Q43 149 104 161 Q164 173 225 159 Q286 147 338 162 L338 182 Z" fill="#f4f8fb"/>
+        <rect x="12" y="157" width="6" height="14" fill="#6b4226"/><polygon points="15,107 -4,159 33,159" fill="#1f6b3a"/><polygon points="15,107 3,136 26,136" fill="#2b8a4b"/>
+        <rect x="43" y="162" width="4.5" height="10" fill="#6b4226"/><polygon points="45,129 33,164 58,164" fill="#1f6b3a"/>
+        <rect x="300" y="155" width="6" height="14" fill="#6b4226"/><polygon points="303,103 284,157 323,157" fill="#1f6b3a"/><polygon points="303,103 291,135 316,135" fill="#2b8a4b"/>
+        <rect x="272" y="157" width="4.5" height="10" fill="#6b4226"/><polygon points="274,126 262,159 286,159" fill="#1f6b3a"/>
+      </g>
+      <line id="tneedle" class="x x-steam" x1="160" y1="165" x2="66" y2="165" stroke="var(--tide)" stroke-width="2.5" stroke-linecap="round" visibility="hidden"/>
+      <line id="needle" class="x x-steam" x1="160" y1="165" x2="30" y2="165" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round"/>
+      <g id="tdot" transform="translate(66 165)" visibility="hidden">
+        <circle class="x x-cutout" cx="2" cy="2.5" r="9" fill="#1e2a44" opacity=".3"/>
+        <circle class="mk" r="8" fill="var(--tide)" stroke="var(--bg)" stroke-width="3"/>
+        <circle class="x x-pip" r="3.5" fill="var(--tide)"/>
+      </g>
+      <g id="dot" transform="translate(30 165)">
+        <circle class="x x-cutout" cx="2.5" cy="3" r="11" fill="#1e2a44" opacity=".3"/>
+        <g class="x x-cartoon" stroke="#1e1a2b" stroke-width="2.5" stroke-linecap="round"><line y1="-15" y2="-19"/><line y1="15" y2="19"/><line x1="-15" x2="-19"/><line x1="15" x2="19"/><line x1="-10.6" y1="-10.6" x2="-13.4" y2="-13.4"/><line x1="10.6" y1="10.6" x2="13.4" y2="13.4"/><line x1="-10.6" y1="10.6" x2="-13.4" y2="13.4"/><line x1="10.6" y1="-10.6" x2="13.4" y2="-13.4"/></g>
+        <circle class="mk" r="10" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/>
+      </g>
+      <g class="x x-steam"><circle cx="160" cy="165" r="11" fill="#c9a24a" stroke="#7a5a22" stroke-width="2"/><circle cx="160" cy="165" r="3.5" fill="#24160a"/></g>
     </svg>
     <div class="ends">
       <div><span id="fromName">Sunrise</span><b id="fromTime">--:--</b></div>
@@ -123,6 +391,7 @@ input{font:inherit;font-family:var(--display);color:var(--ink);background:var(--
     </div>
   </section>
 
+  <div class="below">
   <section class="readout" id="sunOut">
     <div class="dir" id="dir" role="status">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 L20 14 H15 V20 H9 V14 H4 Z" fill="var(--c)"/></svg>
@@ -165,7 +434,10 @@ input{font:inherit;font-family:var(--display);color:var(--ink);background:var(--
     </div>
   </section>
 
+  <div class="themepick"><label for="theme">Theme</label><select id="theme"></select></div>
+
   <footer>Tide heights are in metres from mean sea level. Not for navigation. Tides from <a href="https://tidesatlas.com/">TidesAtlas</a> (FES2022 model) and <a href="https://stormglass.io/">Stormglass</a>. Weather, surf, backup tides and place data from <a href="https://open-meteo.com/">Open-Meteo</a>.</footer>
+  </div>
 </main>
 
 <script>
@@ -380,11 +652,16 @@ function showCount(st, ids){
   $(ids[3]).className="dir "+(st.up?"up":"down");
   $(ids[4]).textContent=st.up?"Counting up from "+st.prev.type:"Counting down to "+st.next.type;
 }
-function moveDot(dot, done, r, p){
-  var a=Math.PI*p;
-  $(dot).setAttribute("cx",(160-r*Math.cos(a)).toFixed(1));
-  $(dot).setAttribute("cy",(165-r*Math.sin(a)).toFixed(1));
-  $(done).setAttribute("stroke-dasharray",p.toFixed(4)+" 1");
+function setProg(cls, p){
+  var els=document.getElementsByClassName(cls);
+  for(var i=0;i<els.length;i++) els[i].setAttribute("stroke-dasharray",p.toFixed(4)+" 1");
+}
+// Moves a marker (and its steampunk needle) along its ring and fills every arc of that ring up to it.
+function moveDot(dot, needle, cls, r, p){
+  var a=Math.PI*p, x=(160-r*Math.cos(a)).toFixed(1), y=(165-r*Math.sin(a)).toFixed(1);
+  $(dot).setAttribute("transform","translate("+x+" "+y+")");
+  $(needle).setAttribute("x2",x); $(needle).setAttribute("y2",y);
+  setProg(cls,p);
 }
 
 function tick(){
@@ -396,26 +673,27 @@ function tick(){
   if(!st){
     $("msg").textContent="The sun does not rise and set here today, so there is nothing to count from.";
   } else {
-    document.body.dataset.phase=st.prev.type==="sunrise"?"day":"night";
+    document.body.dataset.phase=document.documentElement.dataset.phase=st.prev.type==="sunrise"?"day":"night";
     showCount(st,["h","m","s","dir","dirText"]);
     $("fromName").textContent=cap(st.prev.type); $("fromTime").textContent=hm(st.prev.t);
     $("toName").textContent=cap(st.next.type); $("toTime").textContent=hm(st.next.t);
-    moveDot("dot","done",130,st.progress);
+    moveDot("dot","needle","sunp",130,st.progress);
     $("note").textContent=st.up?"Turns and counts down to "+st.next.type+" at "+hm(st.mid)+".":"Turned at "+hm(st.mid)+". Counts up again from "+st.next.type+".";
   }
 
   var ts=tide.events?countState(now,tide.events):null;
   $("tideOut").hidden=!ts; $("tideEnds").hidden=!ts; $("tmsg").hidden=!!ts;
   $("tdot").setAttribute("visibility",ts?"visible":"hidden");
+  $("tneedle").setAttribute("visibility",ts?"visible":"hidden");
   if(!ts){
-    $("tdone").setAttribute("stroke-dasharray","0 1");
+    setProg("tidep",0);
     $("tmsg").textContent=tide.error||(tide.events?"Tide data has run out. It will refresh shortly.":"Loading tides");
     if(tide.events) loadTides();
   } else {
     showCount(ts,["th","tm","ts","tdir","tdirText"]);
     $("tFromName").textContent=cap(ts.prev.type)+" "+metres(ts.prev.h); $("tFromTime").textContent=hm(ts.prev.t);
     $("tToName").textContent=cap(ts.next.type)+" "+metres(ts.next.h); $("tToTime").textContent=hm(ts.next.t);
-    moveDot("tdot","tdone",94,ts.progress);
+    moveDot("tdot","tneedle","tidep",94,ts.progress);
     $("tsrc").textContent=tide.source||"";
     var flow=ts.next.type==="high tide"?"Tide is rising":"Tide is falling";
     $("tnote").textContent=flow+". "+(ts.up?"Turns and counts down to "+ts.next.type+" at "+hm(ts.mid)+".":"Turned at "+hm(ts.mid)+".");
@@ -495,6 +773,17 @@ $("city").addEventListener("input",function(){ clearTimeout(searchTimer); search
 $("city").addEventListener("keydown",function(e){
   if(e.key==="Enter"){ e.preventDefault(); var first=$("results").querySelector("button"); if(first) first.click(); }
 });
+
+// Theme picker
+(function(){
+  var sel=$("theme");
+  Object.keys(THEMES).forEach(function(k){ var o=document.createElement("option"); o.value=k; o.textContent=THEMES[k].name; sel.appendChild(o); });
+  sel.value=document.documentElement.dataset.theme;
+  sel.addEventListener("change",function(){
+    var t=applyTheme(sel.value);
+    try{localStorage.setItem("sunclock-theme",t)}catch(e){}
+  });
+})();
 
 var saved=null;
 try{saved=JSON.parse(localStorage.getItem("sunclock-loc"))}catch(e){}
