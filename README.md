@@ -2,8 +2,8 @@
 
 A clock that counts from the sun and the tide instead of from midnight.
 
-- **Outer ring, sun:** counts up from the last sunrise or sunset to the midpoint, then down to the next one.
-- **Inner ring, tide:** does the same between high and low tide.
+- **Arc, sun:** counts up from the last sunrise or sunset to the midpoint, then down to the next one.
+- **Water under the arc, tide:** the level sits between a low mark and a high mark, each labelled with its time and height, with an arrow showing whether the tide is rising or falling. The tide counter below still counts between high and low tide.
 
 ## How it works
 
