@@ -47,6 +47,10 @@ a{color:inherit}
 .note{text-align:center;font-size:14px;color:var(--muted);margin:0}
 .msg{text-align:center;font-size:15px;margin:0}
 .msg[hidden]{display:none}
+.prompt{display:flex;flex-direction:column;gap:8px;text-align:center}
+.prompt[hidden]{display:none}
+.prompt button{background:var(--accent);color:var(--bg);border-color:var(--accent);font-weight:700;padding:12px}
+.prompt p{margin:0;font-size:13px;color:var(--muted)}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;min-width:0}
 .card h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
@@ -77,6 +81,11 @@ input{font:inherit;font-family:var(--display);color:var(--ink);background:var(--
     <span id="place">Finding your location</span>
     <button type="button" id="toggle" aria-expanded="false" aria-controls="locform">Set location</button>
   </header>
+
+  <div class="prompt" id="geoPrompt" hidden>
+    <button type="button" id="geoMain">Use my current location</button>
+    <p id="geoMsg" role="status">This location is only an estimate. Share your location for accurate times, tides and weather.</p>
+  </div>
 
   <form id="locform" hidden>
     <label for="city" class="stack">Search for a place<input id="city" type="search" autocomplete="off" placeholder="Currumbin Valley"></label>
@@ -224,6 +233,7 @@ function fmtCoord(lat,lng){
 }
 function setLoc(lat,lng,source,save){
   loc={lat:lat,lng:lng,source:source};
+  $("geoPrompt").hidden=true;
   $("place").textContent=source+" · "+fmtCoord(lat,lng);
   $("lat").value=lat.toFixed(4); $("lng").value=lng.toFixed(4);
   if(save){ try{localStorage.setItem("sunclock-loc",JSON.stringify(loc))}catch(e){} }
@@ -235,16 +245,21 @@ function guessFromZone(){
   var tz=""; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
   if(ZONES[tz]) setLoc(ZONES[tz][0],ZONES[tz][1],"Estimated from time zone "+tz,false);
   else setLoc(0,-new Date().getTimezoneOffset()/4,"Rough estimate from your clock",false);
+  $("geoPrompt").hidden=false;
 }
+function geoSay(text){ $("formmsg").textContent=text; $("geoMsg").textContent=text; }
 function askDevice(fromButton){
-  if(!navigator.geolocation){ if(fromButton) $("formmsg").textContent="This device does not share its location. Search for a place instead."; return; }
-  if(fromButton) $("formmsg").textContent="Asking the device";
+  if(!navigator.geolocation){ if(fromButton) geoSay("This device does not share its location. Use Set location to search for a place instead."); return; }
+  if(fromButton) geoSay("Asking your device. Choose Allow if your browser asks.");
   navigator.geolocation.getCurrentPosition(function(p){
     setLoc(p.coords.latitude,p.coords.longitude,"Your location",true);
     $("formmsg").textContent="Location updated.";
-  },function(){
-    if(fromButton) $("formmsg").textContent="Location is blocked. Allow it in your browser, or search for a place instead.";
-  },{timeout:10000,maximumAge:36e5});
+  },function(err){
+    if(!fromButton) return;
+    geoSay(err&&err.code===1
+      ?"Location sharing is turned off for this site. Allow it in your browser or phone settings, or use Set location to search for a place."
+      :"Your device could not find its location. Try again, or use Set location to search for a place.");
+  },{timeout:15000,maximumAge:6e5});
 }
 
 // Tides: hourly modelled sea level from Open-Meteo for the chosen spot, refreshed every 3 hours.
@@ -394,6 +409,7 @@ $("toggle").addEventListener("click",function(){
   this.setAttribute("aria-expanded",String(!f.hidden));
 });
 $("geo").addEventListener("click",function(){askDevice(true)});
+$("geoMain").addEventListener("click",function(){askDevice(true)});
 $("locform").addEventListener("submit",function(e){
   e.preventDefault();
   var lat=parseFloat($("lat").value), lng=parseFloat($("lng").value);
