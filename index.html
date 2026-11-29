@@ -20,9 +20,10 @@ body[data-phase="night"]{
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font-family:var(--body);display:flex;justify-content:center;transition:background .6s,color .6s}
-main{width:100%;max-width:440px;padding:20px 20px 28px;display:flex;flex-direction:column;gap:16px;justify-content:center;min-height:100%}
+html{background:var(--bg)}
+html,body{margin:0}
+body{min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font-family:var(--body);transition:background .6s,color .6s}
+main{width:100%;max-width:440px;margin:0 auto;padding:20px 20px 28px;display:flex;flex-direction:column;gap:16px}
 header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:var(--muted)}
 #place{min-width:0;overflow-wrap:anywhere}
 button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
