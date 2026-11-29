@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tom’s Time</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;600&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one centred column. Two nested arcs are the clock face: the outer marker follows the sun,
+   the inner one the tide. Each climbs to its turn point, then descends. */
+:root{
+  --bg:#dcebf5; --ink:#12263a; --muted:#4d6478; --accent:#c96a00; --tide:#0b7a8c; --line:#9fb8cb; --panel:#f3f8fc;
+  --display:"Red Hat Mono",ui-monospace,Menlo,Consolas,monospace;
+  --body:"Red Hat Text",system-ui,-apple-system,"Segoe UI",sans-serif;
+  color-scheme:light;
+}
+body[data-phase="night"]{
+  --bg:#0e1430; --ink:#e8ecfa; --muted:#9aa5c9; --accent:#b9c8ff; --tide:#5fd3e0; --line:#36437a; --panel:#182048;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);display:flex;justify-content:center;transition:background .6s,color .6s}
+main{width:100%;max-width:440px;padding:20px 20px 28px;display:flex;flex-direction:column;gap:16px;justify-content:center;min-height:100%}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;font-size:14px;color:var(--muted)}
+#place{min-width:0;overflow-wrap:anywhere}
+button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a{color:inherit}
+.face svg{display:block;width:100%;height:auto}
+.ends{display:flex;justify-content:space-between;font-size:14px;color:var(--muted);margin-top:6px}
+.ends div:last-child{text-align:right}
+.ends b{display:block;color:var(--ink);font-family:var(--display);font-weight:600;font-variant-numeric:tabular-nums}
+.ends.tide b{color:var(--tide)}
+.readout{display:flex;flex-direction:column;gap:6px;--c:var(--accent)}
+.readout.tide{--c:var(--tide)}
+.readout[hidden]{display:none}
+.dir{display:flex;align-items:center;justify-content:center;gap:10px;font-weight:700;font-size:17px}
+.dir svg{width:24px;height:24px;flex:none;transition:transform .4s}
+.dir.down svg{transform:rotate(180deg)}
+.time{display:flex;justify-content:center;gap:14px;font-family:var(--display);font-variant-numeric:tabular-nums}
+.time div{display:flex;flex-direction:column;align-items:center;gap:2px}
+.time b{font-size:clamp(38px,13vw,54px);font-weight:600;line-height:1}
+.time span{font-family:var(--body);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.note{text-align:center;font-size:14px;color:var(--muted);margin:0}
+.msg{text-align:center;font-size:15px;margin:0}
+.msg[hidden]{display:none}
+footer{text-align:center;font-size:12px;color:var(--muted)}
+form{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:12px;font-size:14px}
+form[hidden]{display:none}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.row label{flex:1 1 120px;display:flex;flex-direction:column;gap:4px;color:var(--muted)}
+input{font:inherit;font-family:var(--display);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%}
+#formmsg{margin:0;color:var(--muted)}
+.stack{display:flex;flex-direction:column;gap:4px;color:var(--muted)}
+#city{font-family:var(--body)}
+.results{display:flex;flex-direction:column;gap:6px}
+.results:empty{display:none}
+.results button{text-align:left;display:flex;justify-content:space-between;gap:10px}
+.results button span{color:var(--muted);text-align:right}
+.results p{margin:0;color:var(--muted)}
+</style>
+</head>
+<body data-phase="day">
+<main>
+  <header>
+    <span id="place">Finding your location</span>
+    <button type="button" id="toggle" aria-expanded="false" aria-controls="locform">Set location</button>
+  </header>
+
+  <form id="locform" hidden>
+    <label for="city" class="stack">Search for a place<input id="city" type="search" autocomplete="off" placeholder="Currumbin Valley"></label>
+    <div id="results" class="results"></div>
+    <button type="button" id="geo">Use this device's location</button>
+    <div class="row">
+      <label for="lat">Latitude (south is negative)<input id="lat" inputmode="text" placeholder="-28.14"></label>
+      <label for="lng">Longitude (west is negative)<input id="lng" inputmode="text" placeholder="153.42"></label>
+    </div>
+    <button type="submit">Use these coordinates</button>
+    <p id="formmsg" role="status"></p>
+  </form>
+
+  <section class="face">
+    <svg viewBox="0 0 320 180" aria-hidden="true">
+      <line x1="10" y1="165" x2="310" y2="165" stroke="var(--line)" stroke-width="1.5"/>
+      <path d="M30 165 A130 130 0 0 1 290 165" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+      <path id="done" d="M30 165 A130 130 0 0 1 290 165" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1"/>
+      <path d="M66 165 A94 94 0 0 1 254 165" fill="none" stroke="var(--line)" stroke-width="3" stroke-linecap="round"/>
+      <path id="tdone" d="M66 165 A94 94 0 0 1 254 165" fill="none" stroke="var(--tide)" stroke-width="5" stroke-linecap="round" pathLength="1" stroke-dasharray="0 1"/>
+      <line x1="160" y1="24" x2="160" y2="82" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="3 4"/>
+      <text x="160" y="16" text-anchor="middle" font-size="12" fill="var(--muted)" font-family="Red Hat Text, sans-serif">turn</text>
+      <text x="160" y="118" text-anchor="middle" font-size="12" fill="var(--accent)" font-family="Red Hat Text, sans-serif">outer ring: sun</text>
+      <text x="160" y="136" text-anchor="middle" font-size="12" fill="var(--tide)" font-family="Red Hat Text, sans-serif">inner ring: tide</text>
+      <circle id="tdot" cx="66" cy="165" r="8" fill="var(--tide)" stroke="var(--bg)" stroke-width="3" visibility="hidden"/>
+      <circle id="dot" cx="30" cy="165" r="10" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/>
+    </svg>
+    <div class="ends">
+      <div><span id="fromName">Sunrise</span><b id="fromTime">--:--</b></div>
+      <div><span id="toName">Sunset</span><b id="toTime">--:--</b></div>
+    </div>
+    <div class="ends tide" id="tideEnds" hidden>
+      <div><span id="tFromName">Low tide</span><b id="tFromTime">--:--</b></div>
+      <div><span id="tToName">High tide</span><b id="tToTime">--:--</b></div>
+    </div>
+  </section>
+
+  <section class="readout" id="sunOut">
+    <div class="dir" id="dir" role="status">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 L20 14 H15 V20 H9 V14 H4 Z" fill="var(--c)"/></svg>
+      <span id="dirText">Counting up from sunrise</span>
+    </div>
+    <div class="time" role="timer">
+      <div><b id="h">0</b><span>hours</span></div>
+      <div><b id="m">00</b><span>minutes</span></div>
+      <div><b id="s">00</b><span>seconds</span></div>
+    </div>
+    <p class="note" id="note"></p>
+  </section>
+  <p class="msg" id="msg" hidden></p>
+
+  <section class="readout tide" id="tideOut" hidden>
+    <div class="dir" id="tdir" role="status">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 L20 14 H15 V20 H9 V14 H4 Z" fill="var(--c)"/></svg>
+      <span id="tdirText">Counting up from low tide</span>
+    </div>
+    <div class="time" role="timer">
+      <div><b id="th">0</b><span>hours</span></div>
+      <div><b id="tm">00</b><span>minutes</span></div>
+      <div><b id="ts">00</b><span>seconds</span></div>
+    </div>
+    <p class="note" id="tnote"></p>
+  </section>
+  <p class="msg" id="tmsg">Loading tides</p>
+
+  <footer>Tide heights are modelled, in metres from mean sea level. Not for navigation. Tide and place data from <a href="https://open-meteo.com/">Open-Meteo</a>.</footer>
+</main>
+
+<script>
+/*CALC-START*/
+// Sunrise and sunset for the solar day nearest `ms` (same method as the SunCalc library). Returns ms timestamps, NaN if the sun stays up or down.
+function sunTimes(ms, lat, lng){
+  var PI=Math.PI, rad=PI/180, J1970=2440588, J2000=2451545, J0=0.0009, e=rad*23.4397;
+  var lw=rad*-lng, phi=rad*lat, d=ms/864e5-0.5+J1970-J2000;
+  var n=Math.round(d-J0-lw/(2*PI));
+  var ds=J0+lw/(2*PI)+n;
+  var M=rad*(357.5291+0.98560028*ds);
+  var C=rad*(1.9148*Math.sin(M)+0.02*Math.sin(2*M)+0.0003*Math.sin(3*M));
+  var L=M+C+rad*102.9372+PI;
+  var dec=Math.asin(Math.sin(L)*Math.sin(e));
+  var tr=function(x){return J2000+x+0.0053*Math.sin(M)-0.0069*Math.sin(2*L)};
+  var noon=tr(ds);
+  var w=Math.acos((Math.sin(-0.833*rad)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec)));
+  var set=tr(J0+(w+lw)/(2*PI)+n), rise=noon-(set-noon);
+  var toMs=function(j){return (j+0.5-J1970)*864e5};
+  return {rise:toMs(rise), set:toMs(set)};
+}
+function sunEvents(now, lat, lng){
+  var ev=[];
+  for(var k=-1;k<=1;k++){
+    var t=sunTimes(now+k*864e5, lat, lng);
+    if(!isNaN(t.rise)) ev.push({t:t.rise,type:"sunrise"});
+    if(!isNaN(t.set)) ev.push({t:t.set,type:"sunset"});
+  }
+  return ev.sort(function(a,b){return a.t-b.t});
+}
+// High and low tides from an hourly sea level series: turning points, refined between samples with a parabola.
+function tideExtremes(times, h){
+  var out=[];
+  for(var i=1;i<h.length-1;i++){
+    var a=h[i-1], b=h[i], c=h[i+1];
+    if(a==null||b==null||c==null) continue;
+    var type=(b>=a&&b>c)?"high tide":(b<=a&&b<c)?"low tide":null;
+    if(!type) continue;
+    var den=a-2*b+c, off=den?0.5*(a-c)/den:0;
+    var e={t:times[i]+off*(times[i+1]-times[i]), h:b-0.25*(a-c)*off, type:type};
+    var last=out[out.length-1];
+    if(last&&last.type===type){
+      if((type==="high tide")===(e.h>last.h)) out[out.length-1]=e;
+    } else out.push(e);
+  }
+  return out;
+}
+// Given time-sorted events, the one just passed and the next one, plus where the count stands.
+function countState(now, ev){
+  var prev=null,next=null;
+  for(var i=0;i<ev.length;i++){ if(ev[i].t<=now) prev=ev[i]; else {next=ev[i];break;} }
+  if(!prev||!next||prev.type===next.type) return null;
+  var mid=(prev.t+next.t)/2, up=now<mid;
+  return {prev:prev,next:next,mid:mid,up:up,value:up?now-prev.t:next.t-now,progress:(now-prev.t)/(next.t-prev.t)};
+}
+/*CALC-END*/
+
+var ZONES={"Australia/Brisbane":[-27.47,153.03],"Australia/Sydney":[-33.87,151.21],"Australia/Melbourne":[-37.81,144.96],"Australia/Perth":[-31.95,115.86],"Australia/Adelaide":[-34.93,138.6],"Australia/Darwin":[-12.46,130.84],"Australia/Hobart":[-42.88,147.33],"Pacific/Auckland":[-36.85,174.76],"Asia/Makassar":[-5.15,119.43],"Asia/Jakarta":[-6.21,106.85],"Asia/Singapore":[1.35,103.82],"Asia/Tokyo":[35.68,139.69],"Asia/Shanghai":[31.23,121.47],"Asia/Hong_Kong":[22.32,114.17],"Asia/Kolkata":[22.57,88.36],"Asia/Dubai":[25.2,55.27],"Europe/London":[51.51,-0.13],"Europe/Paris":[48.86,2.35],"Europe/Berlin":[52.52,13.4],"Europe/Rome":[41.9,12.5],"Europe/Madrid":[40.42,-3.7],"Europe/Amsterdam":[52.37,4.9],"Europe/Stockholm":[59.33,18.07],"Europe/Athens":[37.98,23.73],"Europe/Moscow":[55.76,37.62],"Africa/Johannesburg":[-26.2,28.05],"Africa/Cairo":[30.04,31.24],"Africa/Lagos":[6.52,3.38],"Africa/Nairobi":[-1.29,36.82],"America/New_York":[40.71,-74.01],"America/Chicago":[41.88,-87.63],"America/Denver":[39.74,-104.99],"America/Los_Angeles":[34.05,-118.24],"America/Toronto":[43.65,-79.38],"America/Vancouver":[49.28,-123.12],"America/Mexico_City":[19.43,-99.13],"America/Sao_Paulo":[-23.55,-46.63],"America/Argentina/Buenos_Aires":[-34.6,-58.38],"America/Bogota":[4.71,-74.07],"Pacific/Honolulu":[21.31,-157.86],"America/Anchorage":[61.22,-149.9]};
+
+var $=function(id){return document.getElementById(id)};
+var loc=null;
+var tide={key:"",fetched:0,events:null,error:""};
+
+function fmtCoord(lat,lng){
+  return Math.abs(lat).toFixed(2)+"°"+(lat<0?"S":"N")+", "+Math.abs(lng).toFixed(2)+"°"+(lng<0?"W":"E");
+}
+function setLoc(lat,lng,source,save){
+  loc={lat:lat,lng:lng,source:source};
+  $("place").textContent=source+" · "+fmtCoord(lat,lng);
+  $("lat").value=lat.toFixed(4); $("lng").value=lng.toFixed(4);
+  if(save){ try{localStorage.setItem("sunclock-loc",JSON.stringify(loc))}catch(e){} }
+  loadTides();
+  tick();
+}
+function guessFromZone(){
+  var tz=""; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){}
+  if(ZONES[tz]) setLoc(ZONES[tz][0],ZONES[tz][1],"Estimated from time zone "+tz,false);
+  else setLoc(0,-new Date().getTimezoneOffset()/4,"Rough estimate from your clock",false);
+}
+function askDevice(fromButton){
+  if(!navigator.geolocation){ if(fromButton) $("formmsg").textContent="This device does not share its location. Search for a place instead."; return; }
+  if(fromButton) $("formmsg").textContent="Asking the device";
+  navigator.geolocation.getCurrentPosition(function(p){
+    setLoc(p.coords.latitude,p.coords.longitude,"Your location",true);
+    $("formmsg").textContent="Location updated.";
+  },function(){
+    if(fromButton) $("formmsg").textContent="Location is blocked. Allow it in your browser, or search for a place instead.";
+  },{timeout:10000,maximumAge:36e5});
+}
+
+// Tides: hourly modelled sea level from Open-Meteo for the chosen spot, refreshed every 3 hours.
+function loadTides(){
+  if(!loc) return;
+  var key=loc.lat.toFixed(2)+","+loc.lng.toFixed(2);
+  if(key===tide.key&&Date.now()-tide.fetched<3*36e5) return;
+  var fresh=key!==tide.key;
+  tide.key=key; tide.fetched=Date.now();
+  if(fresh){ tide.events=null; tide.error=""; }
+  var url="https://marine-api.open-meteo.com/v1/marine?latitude="+loc.lat.toFixed(4)+"&longitude="+loc.lng.toFixed(4)+"&hourly=sea_level_height_msl&timeformat=unixtime&past_days=2&forecast_days=3";
+  fetch(url).then(function(r){
+    return r.json().then(function(j){ if(!r.ok||j.error) throw new Error("none"); return j; });
+  }).then(function(j){
+    if(key!==tide.key) return;
+    var hr=j.hourly||{}, t=(hr.time||[]).map(function(x){return x*1000});
+    var ev=tideExtremes(t, hr.sea_level_height_msl||[]);
+    if(ev.length<2) throw new Error("none");
+    tide.events=ev; tide.error="";
+  }).catch(function(err){
+    if(key!==tide.key) return;
+    if(!tide.events) tide.error=err&&err.message==="none"
+      ?"No tide data for this spot. Tides only show for places on or near the coast."
+      :"Tides could not be loaded. Check your connection.";
+    tide.fetched=Date.now()-3*36e5+6e4; // try again in a minute
+  }).then(tick);
+}
+
+function hm(t){ return new Date(t).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"}); }
+function pad(n){ return (n<10?"0":"")+n; }
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function metres(x){ return (x<0?"−":"+")+Math.abs(x).toFixed(1)+" m"; }
+function showCount(st, ids){
+  var sec=Math.floor(st.value/1000);
+  $(ids[0]).textContent=Math.floor(sec/3600);
+  $(ids[1]).textContent=pad(Math.floor(sec%3600/60));
+  $(ids[2]).textContent=pad(sec%60);
+  $(ids[3]).className="dir "+(st.up?"up":"down");
+  $(ids[4]).textContent=st.up?"Counting up from "+st.prev.type:"Counting down to "+st.next.type;
+}
+function moveDot(dot, done, r, p){
+  var a=Math.PI*p;
+  $(dot).setAttribute("cx",(160-r*Math.cos(a)).toFixed(1));
+  $(dot).setAttribute("cy",(165-r*Math.sin(a)).toFixed(1));
+  $(done).setAttribute("stroke-dasharray",p.toFixed(4)+" 1");
+}
+
+function tick(){
+  if(!loc) return;
+  var now=Date.now();
+
+  var st=countState(now, sunEvents(now,loc.lat,loc.lng));
+  $("sunOut").hidden=!st; $("msg").hidden=!!st;
+  if(!st){
+    $("msg").textContent="The sun does not rise and set here today, so there is nothing to count from.";
+  } else {
+    document.body.dataset.phase=st.prev.type==="sunrise"?"day":"night";
+    showCount(st,["h","m","s","dir","dirText"]);
+    $("fromName").textContent=cap(st.prev.type); $("fromTime").textContent=hm(st.prev.t);
+    $("toName").textContent=cap(st.next.type); $("toTime").textContent=hm(st.next.t);
+    moveDot("dot","done",130,st.progress);
+    $("note").textContent=st.up?"Turns and counts down to "+st.next.type+" at "+hm(st.mid)+".":"Turned at "+hm(st.mid)+". Counts up again from "+st.next.type+".";
+  }
+
+  var ts=tide.events?countState(now,tide.events):null;
+  $("tideOut").hidden=!ts; $("tideEnds").hidden=!ts; $("tmsg").hidden=!!ts;
+  $("tdot").setAttribute("visibility",ts?"visible":"hidden");
+  if(!ts){
+    $("tdone").setAttribute("stroke-dasharray","0 1");
+    $("tmsg").textContent=tide.error||(tide.events?"Tide data has run out. It will refresh shortly.":"Loading tides");
+    if(tide.events) loadTides();
+  } else {
+    showCount(ts,["th","tm","ts","tdir","tdirText"]);
+    $("tFromName").textContent=cap(ts.prev.type)+" "+metres(ts.prev.h); $("tFromTime").textContent=hm(ts.prev.t);
+    $("tToName").textContent=cap(ts.next.type)+" "+metres(ts.next.h); $("tToTime").textContent=hm(ts.next.t);
+    moveDot("tdot","tdone",94,ts.progress);
+    var flow=ts.next.type==="high tide"?"Tide is rising":"Tide is falling";
+    $("tnote").textContent=flow+". "+(ts.up?"Turns and counts down to "+ts.next.type+" at "+hm(ts.mid)+".":"Turned at "+hm(ts.mid)+".");
+  }
+}
+
+$("toggle").addEventListener("click",function(){
+  var f=$("locform"); f.hidden=!f.hidden;
+  this.setAttribute("aria-expanded",String(!f.hidden));
+});
+$("geo").addEventListener("click",function(){askDevice(true)});
+$("locform").addEventListener("submit",function(e){
+  e.preventDefault();
+  var lat=parseFloat($("lat").value), lng=parseFloat($("lng").value);
+  if(isNaN(lat)||isNaN(lng)||Math.abs(lat)>90||Math.abs(lng)>180){
+    $("formmsg").textContent="Enter a latitude from -90 to 90 and a longitude from -180 to 180."; return;
+  }
+  setLoc(lat,lng,"Set by you",true);
+  $("formmsg").textContent="Location updated.";
+});
+
+// Place search: live lookup first (finds towns and suburbs), then the bundled list of larger cities if that fails.
+var CITIES=null, cityLoad=null, regionNames=null, searchSeq=0, searchTimer=0;
+try{regionNames=new Intl.DisplayNames(["en"],{type:"region"})}catch(e){}
+function norm(s){ return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim(); }
+function country(code){ try{return regionNames?regionNames.of(code):code}catch(e){return code} }
+function loadCities(){
+  if(!cityLoad) cityLoad=fetch("cities.json").then(function(r){return r.json()}).then(function(list){
+    CITIES=list.map(function(c){return {name:c[0],where:country(c[1]),lat:c[2],lng:c[3],key:norm(c[0])}});
+  });
+  return cityLoad;
+}
+function say(text){ var box=$("results"); box.textContent=""; var p=document.createElement("p"); p.textContent=text; box.appendChild(p); }
+function render(hits){
+  var box=$("results"); box.textContent="";
+  hits.forEach(function(c){
+    var b=document.createElement("button"); b.type="button";
+    var a=document.createElement("b"); a.textContent=c.name;
+    var s=document.createElement("span"); s.textContent=c.where;
+    b.appendChild(a); b.appendChild(s);
+    b.addEventListener("click",function(){
+      setLoc(c.lat,c.lng,c.name+", "+c.where,true);
+      $("city").value=""; box.textContent="";
+      $("formmsg").textContent="Location set to "+c.name+".";
+    });
+    box.appendChild(b);
+  });
+}
+function searchBundled(q, seq){
+  loadCities().then(function(){
+    if(seq!==searchSeq) return;
+    var starts=[], contains=[];
+    for(var i=0;i<CITIES.length&&starts.length<8;i++){
+      var at=CITIES[i].key.indexOf(q);
+      if(at===0) starts.push(CITIES[i]); else if(at>0&&contains.length<8) contains.push(CITIES[i]);
+    }
+    var hits=starts.concat(contains).slice(0,8);
+    if(hits.length) render(hits); else say("No place found with that name. Check the spelling or try a nearby town.");
+  },function(){ if(seq===searchSeq) say("Search is not available right now. Enter coordinates instead."); });
+}
+function search(){
+  var q=norm($("city").value), seq=++searchSeq;
+  if(q.length<2){ $("results").textContent=""; return; }
+  fetch("https://geocoding-api.open-meteo.com/v1/search?count=8&language=en&format=json&name="+encodeURIComponent($("city").value.trim()))
+    .then(function(r){ if(!r.ok) throw new Error(); return r.json(); })
+    .then(function(j){
+      if(seq!==searchSeq) return;
+      var hits=(j.results||[]).filter(function(x){return typeof x.latitude==="number"}).map(function(x){
+        return {name:x.name,where:[x.admin1,x.country].filter(Boolean).join(", "),lat:x.latitude,lng:x.longitude};
+      });
+      if(hits.length) render(hits); else searchBundled(q,seq);
+    })
+    .catch(function(){ if(seq===searchSeq) searchBundled(q,seq); });
+}
+$("city").addEventListener("input",function(){ clearTimeout(searchTimer); searchTimer=setTimeout(search,300); });
+$("city").addEventListener("keydown",function(e){
+  if(e.key==="Enter"){ e.preventDefault(); var first=$("results").querySelector("button"); if(first) first.click(); }
+});
+
+var saved=null;
+try{saved=JSON.parse(localStorage.getItem("sunclock-loc"))}catch(e){}
+if(saved&&typeof saved.lat==="number"&&typeof saved.lng==="number") setLoc(saved.lat,saved.lng,saved.source||"Saved",false);
+else { guessFromZone(); askDevice(false); }
+setInterval(tick,250);
+setInterval(loadTides,6e5);
+</script>
+</body>
+</html>
