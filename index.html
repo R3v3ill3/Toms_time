@@ -125,6 +125,19 @@ header button{flex:none;white-space:nowrap}
 html:not([data-theme="classic"]) .ends b{white-space:nowrap}
 html:not([data-theme="classic"]) .days button{min-height:0;padding:8px 2px;font-size:13px;letter-spacing:0;box-shadow:none}
 html:not([data-theme="classic"]) .days button:not([aria-current="true"]) small{color:inherit}
+/* The sun counter is the clock: it leads the page and stays pinned while the rest scrolls or swipes. */
+.sticky{position:sticky;top:0;z-index:5;margin:0 -20px;padding:10px 20px;background-color:var(--bg);border-bottom:1px solid var(--line)}
+.sticky .dir{font-size:18px}
+.sticky .time b{font-size:clamp(54px,18vw,76px)}
+.readout.tide .time b{font-size:clamp(30px,10vw,40px)}
+html:not([data-theme="classic"]) .readout.tide .time b{font-size:clamp(28px,9vw,38px);min-width:min(60px,16vw)}
+html:not([data-theme="classic"]) .sticky{border-bottom:0}
+[data-theme="steam"] .sticky,[data-theme="cartoon"] .sticky,[data-theme="cutout"] .sticky{top:6px;margin:0}
+[data-theme="steam"] .sticky .time b,[data-theme="cartoon"] .sticky .time b,[data-theme="cutout"] .sticky .time b{font-size:clamp(46px,15vw,64px)}
+[data-theme="ship"] .sticky{margin:0;padding:6px 0 8px}
+[data-theme="ship"] .sticky .time b{font-size:clamp(56px,20vw,84px)}
+[data-theme="surf"] .readout.sticky{padding:26px 20px 10px;background:linear-gradient(#f2b134 0 4px,#ed6a2c 4px 8px,#c8402a 8px 12px,transparent 12px),var(--bg)}
+[data-theme="surf"] .sticky .time b{font-size:clamp(60px,21vw,88px)}
 /* Tide bowl: the space under the sun arc fills with water between the low and high marks. */
 .bowlbg{fill:var(--bowl,var(--panel))}
 .wfill{fill:var(--tide);opacity:.3}
@@ -351,6 +364,19 @@ html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;
 </head>
 <body data-phase="day">
 <main>
+  <section class="readout sticky" id="sunOut">
+    <div class="dir" id="dir" role="status">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 L20 14 H15 V20 H9 V14 H4 Z" fill="var(--c)"/></svg>
+      <span id="dirText">Counting up from sunrise</span>
+    </div>
+    <div class="time" role="timer">
+      <div><b id="h">0</b><span>hours</span></div>
+      <div><b id="m">00</b><span>minutes</span></div>
+      <div><b id="s">00</b><span>seconds</span></div>
+    </div>
+    <p class="note" id="note"></p>
+  </section>
+
   <h1 class="title">Tom’s Time</h1>
   <header>
     <span id="place">Finding your location</span>
@@ -443,18 +469,6 @@ html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;
   </section>
 
   <div class="below">
-  <section class="readout" id="sunOut">
-    <div class="dir" id="dir" role="status">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 L20 14 H15 V20 H9 V14 H4 Z" fill="var(--c)"/></svg>
-      <span id="dirText">Counting up from sunrise</span>
-    </div>
-    <div class="time" role="timer">
-      <div><b id="h">0</b><span>hours</span></div>
-      <div><b id="m">00</b><span>minutes</span></div>
-      <div><b id="s">00</b><span>seconds</span></div>
-    </div>
-    <p class="note" id="note"></p>
-  </section>
   <p class="msg" id="msg" hidden></p>
 
   <section class="readout tide" id="tideOut" hidden>
