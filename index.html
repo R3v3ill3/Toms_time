@@ -165,7 +165,7 @@ input{font:inherit;font-family:var(--display);color:var(--ink);background:var(--
     </div>
   </section>
 
-  <footer>Tide heights are in metres from mean sea level. Not for navigation. Tides from <a href="https://stormglass.io/">Stormglass</a>. Weather, surf, backup tides and place data from <a href="https://open-meteo.com/">Open-Meteo</a>.</footer>
+  <footer>Tide heights are in metres from mean sea level. Not for navigation. Tides from <a href="https://tidesatlas.com/">TidesAtlas</a> (FES2022 model) and <a href="https://stormglass.io/">Stormglass</a>. Weather, surf, backup tides and place data from <a href="https://open-meteo.com/">Open-Meteo</a>.</footer>
 </main>
 
 <script>
@@ -272,9 +272,9 @@ function loadTides(){
   tide.key=key; tide.fetched=Date.now();
   if(fresh){ tide.events=null; tide.error=""; }
   var url="https://marine-api.open-meteo.com/v1/marine?latitude="+loc.lat.toFixed(4)+"&longitude="+loc.lng.toFixed(4)+"&hourly=sea_level_height_msl&timeformat=unixtime&past_days=2&forecast_days=3";
-  // First choice: station-based predictions through our own /api/tides (Stormglass). Coordinates are
-  // rounded to 0.05 degrees so nearby users share one cached answer.
-  var near="lat="+(Math.round(loc.lat*20)/20).toFixed(2)+"&lng="+(Math.round(loc.lng*20)/20).toFixed(2);
+  // First choice: our own /api/tides (TidesAtlas model at this spot, then Stormglass's nearest station).
+  // Coordinates are rounded to 0.02 degrees so nearby users share one cached answer.
+  var near="lat="+(Math.round(loc.lat*50)/50).toFixed(2)+"&lng="+(Math.round(loc.lng*50)/50).toFixed(2);
   fetch("/api/tides?"+near).then(function(r){
     if(!r.ok) throw new Error("api");
     return r.json();
@@ -282,7 +282,9 @@ function loadTides(){
     var ev=(j.extremes||[]).map(function(e){return {t:e.t,h:e.h,type:e.type+" tide"}});
     if(ev.length<2) throw new Error("api");
     var st=j.station||{}, name=st.name?cap(st.name):"";
-    return {ev:ev, source:name?"Tide station: "+name+(typeof st.distance==="number"?", "+Math.round(st.distance)+" km away":"")+".":"Tides from the nearest tide station."};
+    var by=j.provider?" ("+j.provider+")":"";
+    if(j.kind==="point") return {ev:ev, source:"Tides calculated for this spot"+by+"."};
+    return {ev:ev, source:(name?"Tide station: "+name+(typeof st.distance==="number"?", "+Math.round(st.distance)+" km away":""):"Tides from the nearest tide station")+by+"."};
   }).catch(function(){
     // Backup: coarse modelled sea level from Open-Meteo. Can be an hour or so out near complex coasts.
     return getJson(url).then(function(j){
