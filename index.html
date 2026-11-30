@@ -505,7 +505,7 @@ html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;
 
   <div class="themepick"><label for="theme">Theme</label><select id="theme"></select></div>
 
-  <footer>Tide heights are in metres from mean sea level. Not for navigation. Tides from <a href="https://tidesatlas.com/">TidesAtlas</a> (FES2022 model) and <a href="https://stormglass.io/">Stormglass</a>. Weather, surf, backup tides and place data from <a href="https://open-meteo.com/">Open-Meteo</a>.</footer>
+  <footer>Tide heights are in metres from mean sea level. Not for navigation. Tides from <a href="https://tidesatlas.com/">TidesAtlas</a> (FES2022 model) and <a href="https://stormglass.io/">Stormglass</a>. Weather, surf, backup tides and place search from <a href="https://open-meteo.com/">Open-Meteo</a>. Place names from <a href="https://www.bigdatacloud.com/">BigDataCloud</a>.</footer>
 </main>
 
 <script>
@@ -572,10 +572,35 @@ var tide={key:"",fetched:0,events:null,error:""};
 function fmtCoord(lat,lng){
   return Math.abs(lat).toFixed(2)+"°"+(lat<0?"S":"N")+", "+Math.abs(lng).toFixed(2)+"°"+(lng<0?"W":"E");
 }
-function setLoc(lat,lng,source,save){
-  loc={lat:lat,lng:lng,source:source};
+function showPlace(){
+  $("place").textContent=loc.source+(loc.name?": "+loc.name:"")+" · "+fmtCoord(loc.lat,loc.lng);
+}
+// Names the nearest place for a location that came as bare coordinates: a live lookup first, then the closest bundled city.
+function namePlace(at, save){
+  getJson("https://api.bigdatacloud.net/data/reverse-geocode-client?latitude="+at.lat.toFixed(4)+"&longitude="+at.lng.toFixed(4)+"&localityLanguage=en").then(function(j){
+    var town=j.locality||j.city, region=j.principalSubdivision||j.countryName;
+    if(!town) throw new Error("none");
+    return town+(region&&region!==town?", "+region:"");
+  }).catch(function(){
+    return loadCities().then(function(){
+      var best=null, bestD=Infinity, k=Math.cos(at.lat*Math.PI/180);
+      CITIES.forEach(function(c){
+        var dx=((c.lng-at.lng+540)%360-180)*k, dy=c.lat-at.lat, d=dx*dx+dy*dy;
+        if(d<bestD){ bestD=d; best=c; }
+      });
+      return best&&bestD<9?"near "+best.name+", "+best.where:"";   // within about 300 km
+    });
+  }).then(function(name){
+    if(loc!==at||!name) return;
+    loc.name=name; showPlace();
+    if(save){ try{localStorage.setItem("sunclock-loc",JSON.stringify(loc))}catch(e){} }
+  }).catch(function(){});
+}
+function setLoc(lat,lng,source,save,name){
+  loc={lat:lat,lng:lng,source:source,name:name||""};
   $("geoPrompt").hidden=true;
-  $("place").textContent=source+" · "+fmtCoord(lat,lng);
+  showPlace();
+  if(!loc.name&&(source==="Your location"||source==="Set by you")) namePlace(loc,save);
   $("lat").value=lat.toFixed(4); $("lng").value=lng.toFixed(4);
   if(save){ try{localStorage.setItem("sunclock-loc",JSON.stringify(loc))}catch(e){} }
   loadTides();
@@ -978,7 +1003,7 @@ buildDays();
 
 var saved=null;
 try{saved=JSON.parse(localStorage.getItem("sunclock-loc"))}catch(e){}
-if(saved&&typeof saved.lat==="number"&&typeof saved.lng==="number") setLoc(saved.lat,saved.lng,saved.source||"Saved",false);
+if(saved&&typeof saved.lat==="number"&&typeof saved.lng==="number") setLoc(saved.lat,saved.lng,saved.source||"Saved",true,saved.name);
 else { guessFromZone(); askDevice(false); }
 setInterval(tick,250);
 setInterval(function(){ loadTides(); loadConditions(); },3e5);

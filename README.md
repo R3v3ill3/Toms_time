@@ -15,6 +15,7 @@ A clock that counts from the sun and the tide instead of from midnight.
 - Current weather (Open-Meteo Forecast API) and surf (wave, swell and water temperature from the Marine API) show for the same location.
 - Place search uses the Open-Meteo geocoding API, and falls back to the bundled list of cities with 50,000 or more people.
 - Location comes from the device (needs HTTPS), a place search, or typed coordinates. It is remembered in the browser.
+- The location line shows a place name with the coordinates. A place picked from search keeps its own name. For the device's location or typed coordinates, the nearest named place comes from the [BigDataCloud](https://www.bigdatacloud.com/) reverse geocoding API, falling back to the closest bundled city.
 - Themes: a small picker above the footer switches between Classic, Steampunk, Starship, Cartoon donut, Paper cutout and Sunset stripes. The choice is remembered in the browser, and each theme's fonts load only when it is chosen.
 - Icons: `favicon.svg` and `favicon-32.png` for browser tabs, `apple-touch-icon.png` for the iPhone Home Screen, and `manifest.webmanifest` with `icon-192.png` and `icon-512.png` for Android.
 
