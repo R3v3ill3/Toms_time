@@ -138,6 +138,34 @@ html:not([data-theme="classic"]) .sticky{border-bottom:0}
 [data-theme="ship"] .sticky .time b{font-size:clamp(56px,20vw,84px)}
 [data-theme="surf"] .readout.sticky{padding:26px 20px 10px;background:linear-gradient(#f2b134 0 4px,#ed6a2c 4px 8px,#c8402a 8px 12px,transparent 12px),var(--bg)}
 [data-theme="surf"] .sticky .time b{font-size:clamp(60px,21vw,88px)}
+/* Weather strip above the dial: now, today's range, a short forecast, the next hours, and alerts worked out from the forecast. */
+.wx{display:flex;flex-direction:column;gap:10px;margin-bottom:12px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px;color:var(--ink)}
+.wx[hidden]{display:none}
+.wx svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.wxnow{display:flex;align-items:center;gap:10px}
+.wxicon{flex:none;width:48px;height:48px}
+.wxmain{flex:1;min-width:0;display:flex;flex-direction:column}
+.wxmain b{font-family:var(--display);font-size:30px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}
+.wxmain span{font-size:14px;color:var(--muted)}
+.wxnums{flex:none;margin:0;display:flex;gap:12px;text-align:center}
+.wxnums dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.wxnums dd{margin:0;font-family:var(--display);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
+.wxtext{margin:0;font-size:14px}
+.wxtext:empty,.alerts:empty,.wxhours:empty{display:none}
+.wxhours{list-style:none;margin:0;padding:8px 0 0;display:flex;justify-content:space-between;gap:4px;border-top:1px solid var(--line)}
+.wxhours li{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--muted)}
+.wxhours i{width:26px;height:26px;color:var(--ink)}
+.wxhours b{font-family:var(--display);font-weight:600;color:var(--ink);font-variant-numeric:tabular-nums}
+.alerts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.alerts li{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;color:#2b2118;background:#ffd166}
+.alerts li.severe{color:#fff;background:#b3261e}
+.alerts i{flex:none;width:18px;height:18px}
+[data-theme="steam"] .wx{border-radius:8px}
+[data-theme="ship"] .wx{border-width:2px;border-radius:18px}
+[data-theme="cartoon"] .wx{border:3px solid #1e1a2b;border-radius:18px;box-shadow:4px 4px 0 #1e1a2b}
+[data-theme="cartoon"] .alerts li{border:2px solid #1e1a2b}
+[data-theme="cutout"] .wx{border:0;border-radius:4px 9px 5px 8px;box-shadow:4px 5px 0 var(--cut);margin-bottom:0}
+[data-theme="surf"] .wx{border:0;border-radius:16px}
 /* Tide bowl: the space under the sun arc fills with water between the low and high marks. */
 .bowlbg{fill:var(--bowl,var(--panel))}
 .wfill{fill:var(--tide);opacity:.3}
@@ -405,6 +433,20 @@ html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;
   <div class="pager" id="pager" tabindex="0" aria-label="Days, swipe sideways">
   <div class="page" id="page0">
   <section class="face">
+    <div class="wx" id="wx" hidden>
+      <ul class="alerts" id="wxAlerts" aria-label="Forecast alerts"></ul>
+      <div class="wxnow">
+        <span class="wxicon" id="wxIcon"></span>
+        <div class="wxmain"><b id="wxTemp"></b><span id="wxSky"></span></div>
+        <dl class="wxnums">
+          <div><dt>Feels</dt><dd id="wxFeels">--</dd></div>
+          <div><dt>Min</dt><dd id="wxMin">--</dd></div>
+          <div><dt>Max</dt><dd id="wxMax">--</dd></div>
+        </dl>
+      </div>
+      <p class="wxtext" id="wxText"></p>
+      <ol class="wxhours" id="wxHours" aria-label="Next hours"></ol>
+    </div>
     <svg viewBox="0 0 320 180" aria-hidden="true">
       <defs><mask id="iced" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="180"><path class="sunp" d="M30 165 A130 130 0 0 1 290 165" stroke="#fff" stroke-width="20" fill="none" pathLength="1" stroke-dasharray="0 1"/></mask></defs>
       <g class="x x-steam" fill="none">
@@ -505,7 +547,7 @@ html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;
 
   <div class="themepick"><label for="theme">Theme</label><select id="theme"></select></div>
 
-  <footer>Tide heights are in metres from mean sea level. Not for navigation. Tides from <a href="https://tidesatlas.com/">TidesAtlas</a> (FES2022 model) and <a href="https://stormglass.io/">Stormglass</a>. Weather, surf, backup tides and place search from <a href="https://open-meteo.com/">Open-Meteo</a>. Place names from <a href="https://www.bigdatacloud.com/">BigDataCloud</a>.</footer>
+  <footer>Tide heights are in metres from mean sea level. Not for navigation. Alerts are worked out from the forecast and are not official warnings. Tides from <a href="https://tidesatlas.com/">TidesAtlas</a> (FES2022 model) and <a href="https://stormglass.io/">Stormglass</a>. Weather, surf, backup tides and place search from <a href="https://open-meteo.com/">Open-Meteo</a>. Place names from <a href="https://www.bigdatacloud.com/">BigDataCloud</a>.</footer>
 </main>
 
 <script>
@@ -695,15 +737,17 @@ function loadConditions(){
   if(key===cond.key&&Date.now()-cond.fetched<18e5) return;
   if(key!==cond.key){
     $("wLead").textContent="Loading weather"; $("sLead").textContent="Loading surf";
+    wx.cur=null; wx.hours=null; wx.wave=null; renderWx();
     fill("wList",[]); fill("sList",[]);
   }
   cond.key=key; cond.fetched=Date.now();
   var at="latitude="+loc.lat.toFixed(4)+"&longitude="+loc.lng.toFixed(4);
 
-  getJson("https://api.open-meteo.com/v1/forecast?"+at+"&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m").then(function(j){
+  getJson("https://api.open-meteo.com/v1/forecast?"+at+"&current=temperature_2m,apparent_temperature,weather_code,is_day,wind_speed_10m,wind_direction_10m,wind_gusts_10m&hourly=weather_code,is_day,temperature_2m,apparent_temperature,precipitation,wind_gusts_10m,uv_index&forecast_hours=24&timeformat=unixtime").then(function(j){
     if(key!==cond.key) return;
     var c=j.current||{};
     if(!has(c.temperature_2m)) throw new Error("none");
+    wx.cur=c; wx.hours=j.hourly||null; renderWx();
     $("wLead").textContent=Math.round(c.temperature_2m)+"°C, "+(SKY[c.weather_code]||"conditions unknown").toLowerCase();
     fill("wList",[
       has(c.apparent_temperature)&&["Feels like",Math.round(c.apparent_temperature)+"°C"],
@@ -713,13 +757,14 @@ function loadConditions(){
   }).catch(function(){
     if(key!==cond.key) return;
     $("wLead").textContent="Weather could not be loaded"; fill("wList",[]); cond.fetched=Date.now()-18e5+6e4;
+    wx.cur=null; renderWx();
   });
 
   if(key!==daily.key){ daily.key=key; daily.w={}; daily.s={}; renderDays(); }
   var tz="auto"; try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||"auto"}catch(e){}
   var span="&timezone="+encodeURIComponent(tz)+"&forecast_days=8";
   getJson("https://api.open-meteo.com/v1/forecast?"+at+"&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max,wind_direction_10m_dominant"+span).then(function(j){
-    if(key===cond.key){ daily.w=byDate(j.daily); renderDays(); }
+    if(key===cond.key){ daily.w=byDate(j.daily); renderDays(); renderWx(); }
   }).catch(function(){});
   getJson("https://marine-api.open-meteo.com/v1/marine?"+at+"&daily=wave_height_max,wave_direction_dominant,wave_period_max,swell_wave_height_max,swell_wave_direction_dominant,swell_wave_period_max"+span).then(function(j){
     if(key===cond.key){ daily.s=byDate(j.daily); renderDays(); }
@@ -729,6 +774,7 @@ function loadConditions(){
     if(key!==cond.key) return;
     var c=j.current||{};
     if(!has(c.wave_height)) throw new Error("none");
+    wx.wave=c.wave_height; renderWx();
     $("sLead").textContent=c.wave_height.toFixed(1)+" m waves"+(has(c.wave_period)?" at "+Math.round(c.wave_period)+" s":"");
     fill("sList",[
       has(c.wave_direction)&&["Waves from",compass(c.wave_direction)],
@@ -740,6 +786,100 @@ function loadConditions(){
     if(key!==cond.key) return;
     $("sLead").textContent=err&&err.message==="none"?"No surf data for this spot":"Surf could not be loaded";
     fill("sList",[]);
+  });
+}
+
+// Weather strip. Icons are drawn from a few shared strokes so they take each theme's ink colour.
+var wx={cur:null,hours:null,wave:null};
+var ICON={
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.6 6.6 0 0 0 10.5 10.5z"/>',
+  cloud:'<path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 11.2 3.5 3.5 0 0 0 7 18z"/>',
+  high:'<path d="M7 15h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 8.2 3.5 3.5 0 0 0 7 15z"/>',
+  low:'<path d="M9 20h8.5a3.5 3.5 0 0 0 .5-6.96A5.2 5.2 0 0 0 8.3 14.1 3 3 0 0 0 9 20z"/>',
+  peekSun:'<circle cx="8" cy="8" r="3"/><path d="M8 1.8v1.7M1.8 8h1.7M3.6 3.6l1.2 1.2M12.4 3.6l-1.2 1.2M3.6 12.4l1.2-1.2"/>',
+  peekMoon:'<path d="M11.5 8.8A4.6 4.6 0 1 1 6.2 3a3.7 3.7 0 0 0 5.3 5.8z"/>',
+  drizzle:'<path d="M9 18.5l-.6 1.8M14.5 18.5l-.6 1.8"/>',
+  rain:'<path d="M8 18l-1 3M12 18l-1 3M16 18l-1 3"/>',
+  pour:'<path d="M7 17.5l-1.4 4M10.7 17.5l-1.4 4M14.4 17.5l-1.4 4M18.1 17.5l-1.4 4"/>',
+  snow:'<path d="M8 19h.01M12 18h.01M16 19h.01M10 21.5h.01M14 21.5h.01" stroke-width="2.6"/>',
+  bolt:'<path d="M13 15.5l-3 3.5h3.5l-2 3.5"/>',
+  mist:'<path d="M5 18.5h14M7.5 21.5h9"/>',
+  alert:'<path d="M12 3.5L2.5 20h19z"/><path d="M12 10v4.5M12 17.4h.01"/>'
+};
+function wxIcon(code, day){
+  var k=code===0||code===1?[day?"sun":"moon"]:code===2?[day?"peekSun":"peekMoon","low"]:code===3?["cloud"]:
+    code===45||code===48?["high","mist"]:code<=57?["high","drizzle"]:code===65||code===67||code===82?["high","pour"]:
+    code<=67||(code>=80&&code<=82)?["high","rain"]:code<=77||code===85||code===86?["high","snow"]:code>=95?["high","bolt"]:["cloud"];
+  return '<svg viewBox="0 0 24 24" aria-hidden="true">'+k.map(function(n){return ICON[n]}).join("")+"</svg>";
+}
+function deg(x){ return has(x)?Math.round(x)+"°":"--"; }
+// Alerts are derived from the next 24 hours of forecast. They are not official warnings.
+function wxAlerts(){
+  var out=[], h=wx.hours||{}, t=h.time||[], c=wx.cur||{};
+  function maxOf(a){ var m=-Infinity; (a||[]).forEach(function(x){ if(has(x)&&x>m) m=x; }); return m; }
+  function minOf(a){ var m=Infinity; (a||[]).forEach(function(x){ if(has(x)&&x<m) m=x; }); return m; }
+  function firstAt(test){ var codes=h.weather_code||[]; for(var i=0;i<codes.length;i++){ if(test(codes[i],i)) return i; } return -1; }
+  function when(i){ return i<=0?"now":"around "+hm(t[i]*1000); }
+  var storm=firstAt(function(x){return x>=95});
+  if(c.weather_code>=95) storm=0;
+  if(storm>=0){
+    var hail=(h.weather_code||[]).some(function(x){return x===96||x===99})||c.weather_code===96||c.weather_code===99;
+    out.push([2,"Thunderstorms"+(hail?" with hail":"")+" "+(storm===0?"now":"likely "+when(storm))]);
+  }
+  var gust=Math.max(maxOf(h.wind_gusts_10m), has(c.wind_gusts_10m)?c.wind_gusts_10m:-Infinity);
+  if(gust>=90) out.push([2,"Damaging wind gusts to "+Math.round(gust)+" km/h"]);
+  else if(gust>=60) out.push([1,"Strong wind gusts to "+Math.round(gust)+" km/h"]);
+  var wet=firstAt(function(x,i){return x===65||x===67||x===82||((h.precipitation||[])[i]>=10)});
+  if(wet>=0) out.push([maxOf(h.precipitation)>=25?2:1,"Heavy rain "+when(wet)]);
+  var snow=firstAt(function(x){return (x>=71&&x<=77)||x===85||x===86});
+  if(snow>=0) out.push([1,"Snow "+when(snow)]);
+  var hot=maxOf(h.apparent_temperature);
+  if(hot>=38) out.push([hot>=42?2:1,"Extreme heat, feels like "+Math.round(hot)+"°C"]);
+  if(minOf(h.temperature_2m)<=0) out.push([1,"Frost risk, down to "+Math.round(minOf(h.temperature_2m))+"°C"]);
+  if(maxOf(h.uv_index)>=11) out.push([1,"Extreme UV, index "+Math.round(maxOf(h.uv_index))]);
+  if(c.weather_code===45||c.weather_code===48) out.push([1,"Fog, low visibility"]);
+  if(has(wx.wave)&&wx.wave>=3) out.push([wx.wave>=5?2:1,"Large surf, "+wx.wave.toFixed(1)+" m waves"]);
+  return out.sort(function(a,b){return b[0]-a[0]}).slice(0,4);
+}
+function renderWx(){
+  var c=wx.cur, box=$("wx");
+  box.hidden=!c;
+  if(!c) return;
+  var h=wx.hours||{}, t=h.time||[], today=daily.w[dkey(new Date())]||{};
+  $("wxIcon").innerHTML=wxIcon(c.weather_code, c.is_day!==0);
+  $("wxTemp").textContent=deg(c.temperature_2m);
+  $("wxSky").textContent=SKY[c.weather_code]||"Conditions unknown";
+  $("wxFeels").textContent=deg(c.apparent_temperature);
+  $("wxMin").textContent=deg(today.temperature_2m_min);
+  $("wxMax").textContent=deg(today.temperature_2m_max);
+
+  // Short forecast: today's outlook, then the next change between dry and wet.
+  var bits=[];
+  if(SKY[today.weather_code]) bits.push("Today: "+SKY[today.weather_code].toLowerCase());
+  if(has(today.precipitation_probability_max)) bits.push(Math.round(today.precipitation_probability_max)+"% chance of rain");
+  if(has(today.wind_speed_10m_max)) bits.push("wind up to "+Math.round(today.wind_speed_10m_max)+" km/h"+(has(today.wind_direction_10m_dominant)?" "+compass(today.wind_direction_10m_dominant):""));
+  var text=bits.length?bits.join(", ")+".":"";
+  var wetNow=c.weather_code>=51, codes=h.weather_code||[];
+  for(var i=1;i<Math.min(codes.length,13);i++){
+    if((codes[i]>=51)!==wetNow){ text+=(text?" ":"")+(wetNow?"Clearing":cap((SKY[codes[i]]||"rain").toLowerCase()))+" around "+hm(t[i]*1000)+"."; break; }
+  }
+  $("wxText").textContent=text;
+
+  var list=$("wxHours"); list.textContent="";
+  for(var n=3;n<=15&&n<t.length;n+=3){
+    var li=make("li"), ic=make("i");
+    ic.innerHTML=wxIcon(codes[n], (h.is_day||[])[n]!==0);
+    li.appendChild(make("span", new Date(t[n]*1000).toLocaleTimeString([], {hour:"numeric"})));
+    li.appendChild(ic); li.appendChild(make("b", deg((h.temperature_2m||[])[n])));
+    list.appendChild(li);
+  }
+
+  var al=$("wxAlerts"); al.textContent="";
+  wxAlerts().forEach(function(a){
+    var li=make("li",null,a[0]>1?"severe":""), ic=make("i");
+    ic.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON.alert+"</svg>";
+    li.appendChild(ic); li.appendChild(make("span",a[1])); al.appendChild(li);
   });
 }
 
