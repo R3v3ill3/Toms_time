@@ -143,10 +143,17 @@ html:not([data-theme="classic"]) .sticky{border-bottom:0}
 .wx[hidden]{display:none}
 .wx svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .wxnow{display:flex;align-items:center;gap:10px}
-.wxicon{flex:none;width:48px;height:48px}
-.wxmain{flex:1;min-width:0;display:flex;flex-direction:column}
-.wxmain b{font-family:var(--display);font-size:30px;font-weight:600;line-height:1.05;font-variant-numeric:tabular-nums}
-.wxmain span{font-size:14px;color:var(--muted)}
+.wxmain{flex:1;min-width:0;font-size:16px;font-weight:700}
+/* The current icon and temperature sit in the empty corners above the arc. */
+.dial{position:relative}
+.corner{position:absolute;top:0;left:0;width:13%;aspect-ratio:1;color:var(--onsky,var(--ink))}
+.corner svg{display:block;width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.corner.right{left:auto;right:0;width:auto;aspect-ratio:auto;font-family:var(--display);font-size:clamp(24px,8vw,32px);font-weight:600;line-height:1;font-variant-numeric:tabular-nums}
+.corner:empty{display:none}
+[data-theme="cutout"] .dial{margin:0 -20px}
+[data-theme="cutout"] .corner{top:4px;left:16px}
+[data-theme="cutout"] .corner.right{left:auto;right:16px}
+[data-theme="cartoon"] .corner svg{stroke-width:2.1}
 .wxnums{flex:none;margin:0;display:flex;gap:12px;text-align:center}
 .wxnums dt{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .wxnums dd{margin:0;font-family:var(--display);font-size:17px;font-weight:600;font-variant-numeric:tabular-nums}
@@ -316,7 +323,6 @@ html[data-theme="cutout"][data-phase="night"],html[data-theme="cutout"][data-pha
 [data-theme="cutout"] .results button span{color:#fff}
 [data-theme="cutout"] form{background:#fff;border:0;border-radius:4px 9px 5px 8px;box-shadow:4px 5px 0 var(--cut)}
 [data-theme="cutout"] input{font-family:var(--body);background:var(--snow)}
-[data-theme="cutout"] .face svg{width:calc(100% + 40px);margin:0 -20px}
 [data-theme="cutout"] .face text{font-family:var(--display);font-size:14px;fill:var(--onsky)}
 [data-theme="cutout"] .trk,[data-theme="cutout"] #done{stroke-width:8;stroke-linecap:butt}
 [data-theme="cutout"] .trk{stroke:#fff}
@@ -436,8 +442,7 @@ html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;
     <div class="wx" id="wx" hidden>
       <ul class="alerts" id="wxAlerts" aria-label="Forecast alerts"></ul>
       <div class="wxnow">
-        <span class="wxicon" id="wxIcon"></span>
-        <div class="wxmain"><b id="wxTemp"></b><span id="wxSky"></span></div>
+        <span class="wxmain" id="wxSky"></span>
         <dl class="wxnums">
           <div><dt>Feels</dt><dd id="wxFeels">--</dd></div>
           <div><dt>Min</dt><dd id="wxMin">--</dd></div>
@@ -447,6 +452,9 @@ html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;
       <p class="wxtext" id="wxText"></p>
       <ol class="wxhours" id="wxHours" aria-label="Next hours"></ol>
     </div>
+    <div class="dial">
+    <span class="corner" id="wxIcon" aria-hidden="true"></span>
+    <b class="corner right" id="wxTemp"></b>
     <svg viewBox="0 0 320 180" aria-hidden="true">
       <defs><mask id="iced" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="180"><path class="sunp" d="M30 165 A130 130 0 0 1 290 165" stroke="#fff" stroke-width="20" fill="none" pathLength="1" stroke-dasharray="0 1"/></mask></defs>
       <g class="x x-steam" fill="none">
@@ -500,6 +508,7 @@ html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;
         <circle class="mk" r="10" fill="var(--accent)" stroke="var(--bg)" stroke-width="3"/>
       </g>
     </svg>
+    </div>
     <div class="ends">
       <div><span id="fromName">Sunrise</span><b id="fromTime">--:--</b></div>
       <div><span id="toName">Sunset</span><b id="toTime">--:--</b></div>
@@ -845,7 +854,7 @@ function wxAlerts(){
 function renderWx(){
   var c=wx.cur, box=$("wx");
   box.hidden=!c;
-  if(!c) return;
+  if(!c){ $("wxIcon").textContent=""; $("wxTemp").textContent=""; return; }
   var h=wx.hours||{}, t=h.time||[], today=daily.w[dkey(new Date())]||{};
   $("wxIcon").innerHTML=wxIcon(c.weather_code, c.is_day!==0);
   $("wxTemp").textContent=deg(c.temperature_2m);
