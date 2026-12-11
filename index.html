@@ -75,6 +75,7 @@ a{color:inherit}
 .time b{font-size:clamp(38px,13vw,54px);font-weight:600;line-height:1}
 .time span{font-family:var(--body);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .note{text-align:center;font-size:14px;color:var(--muted);margin:0}
+.tidesatlas-credit{text-align:center;font-size:14px;color:var(--muted);margin:4px 0 0}
 .msg{text-align:center;font-size:15px;margin:0}
 .msg[hidden]{display:none}
 .prompt{display:flex;flex-direction:column;gap:8px;text-align:center}
@@ -536,6 +537,7 @@ html[data-theme="surf"],html[data-theme="surf"] body{--bg:#10263b;--ink:#fbeed3;
     <p class="note" id="tsrc"></p>
   </section>
   <p class="msg" id="tmsg">Loading tides</p>
+  <p class="tidesatlas-credit">Tide data: <a href="https://tidesatlas.com/">TidesAtlas</a></p>
 
   <section class="cards">
     <div class="card">
@@ -679,7 +681,18 @@ function askDevice(fromButton){
   },{timeout:15000,maximumAge:6e5});
 }
 
-// Tides: hourly modelled sea level from Open-Meteo for the chosen spot, refreshed every 3 hours.
+// Tides for the chosen spot, refreshed every 3 hours.
+// TidesAtlas's free plan allows 25 requests a day for everyone together, so a good answer
+// from /api/tides is also kept in this browser and reused while it still covers the next few days.
+var TIDE_PROVIDERS={TidesAtlas:"https://tidesatlas.com/",Stormglass:"https://stormglass.io/"};
+function tideFromApi(j){
+  var ev=(j.extremes||[]).map(function(e){return {t:e.t,h:e.h,type:e.type+" tide"}});
+  if(ev.length<2) return null;
+  var st=j.station||{}, name=st.name?cap(st.name):"";
+  var credit=(j.provider!=="TidesAtlas"&&TIDE_PROVIDERS[j.provider])?{name:j.provider,href:TIDE_PROVIDERS[j.provider]}:null;
+  if(j.kind==="point") return {ev:ev, credit:credit, source:"Tides calculated for this spot."};
+  return {ev:ev, credit:credit, source:(name?"Tide station: "+name+(typeof st.distance==="number"?", "+Math.round(st.distance)+" km away":""):"Tides from the nearest tide station")+"."};
+}
 function loadTides(){
   if(!loc) return;
   var key=loc.lat.toFixed(2)+","+loc.lng.toFixed(2);
@@ -688,36 +701,49 @@ function loadTides(){
   tide.key=key; tide.fetched=Date.now();
   if(fresh){ tide.events=null; tide.error=""; }
   var url="https://marine-api.open-meteo.com/v1/marine?latitude="+loc.lat.toFixed(4)+"&longitude="+loc.lng.toFixed(4)+"&hourly=sea_level_height_msl&timeformat=unixtime&past_days=2&forecast_days=8";
-  // First choice: our own /api/tides (TidesAtlas model at this spot, then Stormglass's nearest station).
-  // Coordinates are rounded to 0.02 degrees so nearby users share one cached answer.
-  var near="lat="+(Math.round(loc.lat*50)/50).toFixed(2)+"&lng="+(Math.round(loc.lng*50)/50).toFixed(2);
-  fetch("/api/tides?v=2&"+near).then(function(r){
-    if(!r.ok) throw new Error("api");
-    return r.json();
-  }).then(function(j){
-    var ev=(j.extremes||[]).map(function(e){return {t:e.t,h:e.h,type:e.type+" tide"}});
-    if(ev.length<2) throw new Error("api");
-    var st=j.station||{}, name=st.name?cap(st.name):"";
-    var by=j.provider?" ("+j.provider+")":"";
-    if(j.kind==="point") return {ev:ev, source:"Tides calculated for this spot"+by+"."};
-    return {ev:ev, source:(name?"Tide station: "+name+(typeof st.distance==="number"?", "+Math.round(st.distance)+" km away":""):"Tides from the nearest tide station")+by+"."};
-  }).catch(function(){
-    // Backup: coarse modelled sea level from Open-Meteo. Can be an hour or so out near complex coasts.
-    return getJson(url).then(function(j){
-      var hr=j.hourly||{}, t=(hr.time||[]).map(function(x){return x*1000});
-      var ev=tideExtremes(t, hr.sea_level_height_msl||[]);
-      if(ev.length<2) throw new Error("none");
-      return {ev:ev, source:"Approximate tides from a backup model. Times can be an hour or so out."};
+  // First choice: our own /api/tides (TidesAtlas model at this spot, then a nearby station).
+  // Coordinates are snapped to 0.05 degrees (about 5 km) so nearby users share one cached answer.
+  var near="lat="+(Math.round(loc.lat*20)/20).toFixed(2)+"&lng="+(Math.round(loc.lng*20)/20).toFixed(2);
+  var store="sunclock-tides:"+near, saved=null;
+  try{ saved=JSON.parse(localStorage.getItem(store)||"null"); }catch(e){}
+  var savedRes=saved&&saved.j?tideFromApi(saved.j):null;
+  var lastT=function(r){ return r?r.ev[r.ev.length-1].t:0; };
+  var job;
+  if(savedRes&&lastT(savedRes)>Date.now()+3*864e5){
+    // Still covers more than three days ahead: no need to ask the server at all.
+    job=Promise.resolve(savedRes);
+  } else {
+    job=fetch("/api/tides?v=3&"+near).then(function(r){
+      if(!r.ok) throw new Error(r.status===404?"none-api":"api");
+      return r.json();
+    }).then(function(j){
+      var res=tideFromApi(j);
+      if(!res) throw new Error("api");
+      try{ localStorage.setItem(store,JSON.stringify({at:Date.now(),j:j})); }catch(e){}
+      return res;
+    }).catch(function(){
+      // Old saved tides beat the backup model while they still reach six hours ahead.
+      if(savedRes&&lastT(savedRes)>Date.now()+6*36e5) return savedRes;
+      // Backup: coarse modelled sea level from Open-Meteo. Can be an hour or so out near complex coasts.
+      return getJson(url).then(function(j){
+        var hr=j.hourly||{}, t=(hr.time||[]).map(function(x){return x*1000});
+        var ev=tideExtremes(t, hr.sea_level_height_msl||[]);
+        if(ev.length<2) throw new Error("none");
+        return {ev:ev, credit:{name:"Open-Meteo",href:"https://open-meteo.com/"}, source:"Approximate tides from a backup model. Times can be an hour or so out."};
+      });
     });
-  }).then(function(res){
+  }
+  job.then(function(res){
     if(key!==tide.key) return;
-    tide.events=res.ev; tide.source=res.source; tide.error="";
+    tide.events=res.ev; tide.source=res.source; tide.credit=res.credit; tide.error="";
   }).catch(function(err){
     if(key!==tide.key) return;
-    if(!tide.events) tide.error=err&&err.message==="none"
+    var none=err&&err.message==="none";
+    if(!tide.events) tide.error=none
       ?"No tide data for this spot. Tides only show for places on or near the coast."
       :"Tides could not be loaded. Check your connection.";
-    tide.fetched=Date.now()-3*36e5+6e4; // try again in a minute
+    // A spot with no tides keeps the normal 3 hour wait; a failed connection tries again in 5 minutes.
+    if(!none) tide.fetched=Date.now()-3*36e5+3e5;
   }).then(function(){ tick(); renderDays(); });
 }
 
@@ -1046,7 +1072,13 @@ function tick(){
     $("loLab").textContent="Low "+hm(lo.t)+" · "+metres(lo.h);
     $("flowLab").textContent=rising?"rising":"falling";
     $("flowArrow").setAttribute("class",rising?"":"down");
-    $("tsrc").textContent=tide.source||"";
+    // Source line with a link crediting the tide provider; rebuilt only when it changes, so the link stays clickable.
+    var src=$("tsrc"), srcKey=(tide.source||"")+"|"+(tide.credit?tide.credit.name:"");
+    if(src.getAttribute("data-k")!==srcKey){
+      src.setAttribute("data-k",srcKey);
+      src.textContent=(tide.source||"")+(tide.credit?" Tide data: ":"");
+      if(tide.credit){ var a=document.createElement("a"); a.href=tide.credit.href; a.textContent=tide.credit.name; a.rel="noopener"; src.appendChild(a); src.appendChild(document.createTextNode(".")); }
+    }
     var flow=ts.next.type==="high tide"?"Tide is rising":"Tide is falling";
     $("tnote").textContent=flow+". "+(ts.up?"Turns and counts down to "+ts.next.type+" at "+hm(ts.mid)+".":"Turned at "+hm(ts.mid)+".");
   }
