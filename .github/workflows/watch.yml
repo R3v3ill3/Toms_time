@@ -1,7 +1,7 @@
 name: Watch app
 on:
   push:
-    paths: ["watch/**", ".github/workflows/watch.yml"]
+    paths: ["watch/**", ".github/workflows/watch.yml", ".github/gallery-tmp.sh"]
 permissions:
   contents: read
 jobs:
