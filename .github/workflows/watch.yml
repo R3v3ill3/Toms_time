@@ -1,7 +1,7 @@
 name: Watch app
 on:
   push:
-    paths: ["watch/**", ".github/workflows/watch.yml", ".github/gallery-tmp.sh"]
+    paths: ["watch/**", ".github/workflows/watch.yml"]
 permissions:
   contents: read
 jobs:
@@ -27,5 +27,3 @@ jobs:
       - name: Show the end of the log on failure
         if: failure()
         run: tail -60 build.log
-      - name: Temporary screenshots
-        run: bash .github/gallery-tmp.sh
