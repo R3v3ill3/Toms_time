@@ -28,9 +28,9 @@ struct Gallery: View {
                 Text(d, format: .timer(countingDownIn: r, showsHours: true, maxFieldCount: 2, maxPrecision: .seconds(1)))
                 Text(d, format: .timer(countingDownIn: r, showsHours: true, maxFieldCount: 3, maxPrecision: .seconds(60)))
                 Text(d, format: .offset(to: c.next.date, allowedFields: [.hour, .minute], maxFieldCount: 2, sign: .never))
-                Text(timerInterval: r, countsDown: true)
+                Text(timerInterval: r.lowerBound...r.upperBound, countsDown: true)
                 Gauge(value: 0.4) { Image(systemName: "sun.max.fill") } currentValueLabel: {
-                    Text(timerInterval: r, countsDown: true).monospacedDigit().minimumScaleFactor(0.3).lineLimit(1)
+                    Text(timerInterval: r.lowerBound...r.upperBound, countsDown: true).monospacedDigit().minimumScaleFactor(0.3).lineLimit(1)
                 }.gaugeStyle(.accessoryCircular)
             }.font(.footnote)
         } else { RootView() }
