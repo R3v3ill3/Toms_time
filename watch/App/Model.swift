@@ -17,8 +17,8 @@ final class Model: NSObject {
         manager.delegate = self
         manager.desiredAccuracy = kCLLocationAccuracyKilometer // tides use a 5 km grid
         #if DEBUG
-        // `-place lat,lng,name` skips location, for simulators and screenshots.
-        if let parts = UserDefaults.standard.string(forKey: "place")?.split(separator: ","), parts.count == 3,
+        // TT_PLACE="lat,lng,name" in the environment skips location, for simulators and screenshots.
+        if let parts = ProcessInfo.processInfo.environment["TT_PLACE"]?.split(separator: ","), parts.count == 3,
            let lat = Double(parts[0]), let lng = Double(parts[1]) {
             place = Place(latitude: lat, longitude: lng, name: String(parts[2]))
             Store.place = place

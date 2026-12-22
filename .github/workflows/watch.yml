@@ -26,3 +26,9 @@ jobs:
       - name: Show the end of the log on failure
         if: failure()
         run: tail -60 build.log
+  shots:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash .github/gallery-tmp.sh
