@@ -41,16 +41,15 @@ struct Provider: TimelineProvider {
 
 // MARK: Pieces
 
-/// A counter that ticks by itself between timeline entries. Without seconds it shows hours and minutes.
-func ticker(_ count: Count, seconds: Bool = false) -> Text {
+/// A counter that ticks by itself between timeline entries, as "5:03:09".
+/// `short` drops the seconds while there are hours to show.
+func ticker(_ count: Count, short: Bool = false) -> Text {
     let range = count.previous.date..<count.next.date
-    let fields = seconds ? 3 : 2
-    let precision: Duration = .seconds(seconds ? 1 : 60)
+    // Leave maxPrecision alone: at a minute watchOS switches to words ("1 hour") that do not fit.
+    let fields = short ? 2 : 3
     let text = count.isCountingUp
-        ? Text(TimeDataSource<Date>.currentDate,
-               format: .timer(countingUpIn: range, showsHours: true, maxFieldCount: fields, maxPrecision: precision))
-        : Text(TimeDataSource<Date>.currentDate,
-               format: .timer(countingDownIn: range, showsHours: true, maxFieldCount: fields, maxPrecision: precision))
+        ? Text(TimeDataSource<Date>.currentDate, format: .timer(countingUpIn: range, showsHours: true, maxFieldCount: fields))
+        : Text(TimeDataSource<Date>.currentDate, format: .timer(countingDownIn: range, showsHours: true, maxFieldCount: fields))
     return text.monospacedDigit()
 }
 
@@ -71,21 +70,21 @@ struct SmallView: View {
         if let count {
             switch family {
             case .accessoryInline:
-                Label { ticker(count) + Text(" \(count.caption)") } icon: { Image(systemName: symbol) }
+                Label { ticker(count, short: true) + Text(" \(count.caption)") } icon: { Image(systemName: symbol) }
             case .accessoryCorner:
                 Image(systemName: symbol)
                     .font(.title2)
                     .foregroundStyle(color)
                     .widgetAccentable()
                     .widgetLabel {
-                        Gauge(value: level) { Text(count.caption) } currentValueLabel: { ticker(count) }
+                        Gauge(value: level) { Text(count.caption) } currentValueLabel: { ticker(count, short: true) }
                             .tint(color)
                     }
             default:
                 Gauge(value: level) {
                     Image(systemName: symbol)
                 } currentValueLabel: {
-                    ticker(count).minimumScaleFactor(0.5)
+                    ticker(count, short: true).minimumScaleFactor(0.5)
                 }
                 .gaugeStyle(.accessoryCircular)
                 .tint(color)
@@ -121,7 +120,7 @@ struct DialWidgetView: View {
             HStack(spacing: 6) {
                 VStack(alignment: .leading, spacing: 1) {
                     if let sun = snapshot.sun {
-                        ticker(sun, seconds: true)
+                        ticker(sun)
                             .lineLimit(1)
                             .font(.system(size: 23, weight: .semibold, design: .rounded))
                             .minimumScaleFactor(0.6)
@@ -135,6 +134,7 @@ struct DialWidgetView: View {
                         HStack(spacing: 3) {
                             Arrow(up: tide.isRising)
                             Text("\(tide.next.kind == .high ? "High" : "Low") \(tide.next.date.clock)")
+                                .minimumScaleFactor(0.7)
                         }
                         .font(.caption2)
                         .foregroundStyle(Palette.tide)
@@ -143,7 +143,7 @@ struct DialWidgetView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Dial(snapshot: snapshot, line: 5).frame(maxWidth: 84)
+                Dial(snapshot: snapshot, line: 5).frame(maxWidth: 76)
             }
         }
     }

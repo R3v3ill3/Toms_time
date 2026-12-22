@@ -21,18 +21,19 @@ struct Gallery: View {
                     SmallView(count: x.tide, level: x.tide?.waterLevel ?? 0, color: Palette.tide, symbol: "water.waves.and.arrow.up").frame(width: 50, height: 50)
                 }
             }
-        } else if page == "formats", let c = s.sun {
-            let r = c.previous.date..<c.next.date, d = TimeDataSource<Date>.currentDate
-            VStack(alignment: .leading) {
-                Text(d, format: .timer(countingDownIn: r, showsHours: true, maxFieldCount: 2))
-                Text(d, format: .timer(countingDownIn: r, showsHours: true, maxFieldCount: 2, maxPrecision: .seconds(1)))
-                Text(d, format: .timer(countingDownIn: r, showsHours: true, maxFieldCount: 3, maxPrecision: .seconds(60)))
-                Text(d, format: .offset(to: c.next.date, allowedFields: [.hour, .minute], maxFieldCount: 2, sign: .never))
-                Text(timerInterval: r.lowerBound...r.upperBound, countsDown: true)
-                Gauge(value: 0.4) { Image(systemName: "sun.max.fill") } currentValueLabel: {
-                    Text(timerInterval: r.lowerBound...r.upperBound, countsDown: true).monospacedDigit().minimumScaleFactor(0.3).lineLimit(1)
-                }.gaugeStyle(.accessoryCircular)
-            }.font(.footnote)
+        } else if page == "formats" {
+            VStack {
+                ForEach([2.3, 10.4, 0.2], id: \.self) { h in
+                    let c = Count(at: .now, events: [ClockEvent(date: .now.addingTimeInterval(-h * 3600 - 9000), kind: .low), ClockEvent(date: .now.addingTimeInterval(h * 3600), kind: .high)])!
+                    HStack {
+                        ForEach([true, false], id: \.self) { short in
+                            Gauge(value: 0.6) { Image(systemName: "water.waves") } currentValueLabel: { ticker(c, short: short).minimumScaleFactor(0.4).lineLimit(1) }
+                                .gaugeStyle(.accessoryCircular).tint(Palette.tide).frame(width: 50, height: 50)
+                        }
+                        ticker(c, short: true).font(.caption2)
+                    }
+                }
+            }
         } else { RootView() }
     }
 }
