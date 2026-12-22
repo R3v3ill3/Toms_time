@@ -19,7 +19,7 @@ On a Modular Ultra face, touch and hold, tap Edit, and choose Tom’s Time for t
 - `App/`: the app, three pages turned with the crown (dial, next tides, about).
 - `Widgets/`: the complications. `Tom’s Time` is rectangular; `Sun counter` and `Tide counter` are circular, corner and inline.
 - `Shared/`: the dial drawing and the saved place and tides, used by both.
-- `.github/workflows/watch.yml` tests and builds all of this on a Mac at every push that touches it.
+- `.github/workflows/watch.yml` tests the logic on Linux and builds the app on a Mac at every push that touches it.
 
 ## Good to know
 

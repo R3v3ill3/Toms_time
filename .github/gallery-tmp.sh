@@ -43,7 +43,7 @@ id=$(xcrun simctl list devices available | grep -m1 "Ultra" | grep -oE '[0-9A-F-
 xcrun simctl bootstatus $id -b > /dev/null
 xcrun simctl install $id build/Build/Products/Debug-watchsimulator/TomsTimeWatch.app
 b=app.vercel.tomstime.watchkitapp
-for pg in main tide formats; do
+for pg in main tide widgets formats; do
   SIMCTL_CHILD_TT_PAGE=$pg SIMCTL_CHILD_TT_PLACE="-28.15,153.50,Coolangatta" xcrun simctl launch --terminate-running-process $id $b
   sleep 8
   xcrun simctl io $id screenshot $pg.png

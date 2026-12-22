@@ -6,7 +6,8 @@ permissions:
   contents: read
 jobs:
   test:
-    runs-on: macos-15
+    runs-on: ubuntu-latest # no UI in the core, so it does not need a scarce Mac runner
+    container: swift:6.0
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
