@@ -1,0 +1,557 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		70A500000000000000000019 /* watch app in container */ = {
+			isa = PBXBuildFile;
+			fileRef = 70A500000000000000000009;
+			settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); };
+		};
+		70A50000000000000000001A /* widgets in watch app */ = {
+			isa = PBXBuildFile;
+			fileRef = 70A50000000000000000000A;
+			settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); };
+		};
+		70A50000000000000000001F /* TomsTimeWatch core link */ = {
+			isa = PBXBuildFile;
+			productRef = 70A50000000000000000001E;
+		};
+		70A500000000000000000024 /* TomsTimeWidgets core link */ = {
+			isa = PBXBuildFile;
+			productRef = 70A500000000000000000023;
+		};
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		70A500000000000000000014 /* TomsTime proxy TomsTimeWatch */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 70A500000000000000000012;
+			proxyType = 1;
+			remoteGlobalIDString = 70A500000000000000000013;
+			remoteInfo = TomsTimeWatch;
+		};
+		70A500000000000000000017 /* TomsTimeWatch proxy TomsTimeWidgets */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 70A500000000000000000012;
+			proxyType = 1;
+			remoteGlobalIDString = 70A500000000000000000016;
+			remoteInfo = TomsTimeWidgets;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		70A50000000000000000001B /* Embed Watch Content */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				70A500000000000000000019 /* watch app in container */,
+			);
+			dstPath = "$(CONTENTS_FOLDER_PATH)/Watch";
+			dstSubfolderSpec = 16;
+			name = "Embed Watch Content";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70A50000000000000000001C /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				70A50000000000000000001A /* widgets in watch app */,
+			);
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		70A500000000000000000004 /* App-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "App-Info.plist";
+			sourceTree = "<group>";
+		};
+		70A500000000000000000005 /* Widgets-Info.plist */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.xml;
+			path = "Widgets-Info.plist";
+			sourceTree = "<group>";
+		};
+		70A500000000000000000006 /* TomsTime.entitlements */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.plist.entitlements;
+			path = "TomsTime.entitlements";
+			sourceTree = "<group>";
+		};
+		70A500000000000000000007 /* Signing.xcconfig */ = {
+			isa = PBXFileReference;
+			lastKnownFileType = text.xcconfig;
+			path = "Signing.xcconfig";
+			sourceTree = "<group>";
+		};
+		70A500000000000000000008 /* TomsTime.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = TomsTime.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		70A500000000000000000009 /* TomsTimeWatch.app */ = {
+			isa = PBXFileReference;
+			explicitFileType = wrapper.application;
+			includeInIndex = 0;
+			path = TomsTimeWatch.app;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		70A50000000000000000000A /* TomsTimeWidgets.appex */ = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.app-extension";
+			includeInIndex = 0;
+			path = TomsTimeWidgets.appex;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		70A500000000000000000001 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		70A500000000000000000002 /* Shared */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Shared;
+			sourceTree = "<group>";
+		};
+		70A500000000000000000003 /* Widgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Widgets;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		70A500000000000000000021 /* TomsTimeWatch Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				70A50000000000000000001F /* TomsTimeWatch core link */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70A500000000000000000026 /* TomsTimeWidgets Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				70A500000000000000000024 /* TomsTimeWidgets core link */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		70A50000000000000000000B /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				70A500000000000000000004 /* App-Info.plist */,
+				70A500000000000000000005 /* Widgets-Info.plist */,
+				70A500000000000000000006 /* TomsTime.entitlements */,
+				70A500000000000000000007 /* Signing.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		70A50000000000000000000C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				70A500000000000000000008 /* TomsTime.app */,
+				70A500000000000000000009 /* TomsTimeWatch.app */,
+				70A50000000000000000000A /* TomsTimeWidgets.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		70A50000000000000000000D /* Root */ = {
+			isa = PBXGroup;
+			children = (
+				70A500000000000000000001 /* App */,
+				70A500000000000000000003 /* Widgets */,
+				70A500000000000000000002 /* Shared */,
+				70A50000000000000000000B /* Config */,
+				70A50000000000000000000C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		70A50000000000000000002B /* TomsTime */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70A50000000000000000002A;
+			buildPhases = (
+				70A50000000000000000001D /* TomsTime Resources */,
+				70A50000000000000000001B /* Embed Watch Content */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				70A500000000000000000015 /* TomsTime needs TomsTimeWatch */,
+			);
+			name = TomsTime;
+			productName = TomsTime;
+			productReference = 70A500000000000000000008;
+			productType = "com.apple.product-type.application.watchapp2-container";
+		};
+		70A500000000000000000013 /* TomsTimeWatch */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70A50000000000000000002E;
+			buildPhases = (
+				70A500000000000000000020 /* TomsTimeWatch Sources */,
+				70A500000000000000000021 /* TomsTimeWatch Frameworks */,
+				70A500000000000000000022 /* TomsTimeWatch Resources */,
+				70A50000000000000000001C /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				70A500000000000000000018 /* TomsTimeWatch needs TomsTimeWidgets */,
+			);
+			fileSystemSynchronizedGroups = (
+				70A500000000000000000001 /* App */,
+				70A500000000000000000002 /* Shared */,
+			);
+			packageProductDependencies = (
+				70A50000000000000000001E /* TomsTimeWatch core */,
+			);
+			name = TomsTimeWatch;
+			productName = TomsTimeWatch;
+			productReference = 70A500000000000000000009;
+			productType = "com.apple.product-type.application";
+		};
+		70A500000000000000000016 /* TomsTimeWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 70A500000000000000000031;
+			buildPhases = (
+				70A500000000000000000025 /* TomsTimeWidgets Sources */,
+				70A500000000000000000026 /* TomsTimeWidgets Frameworks */,
+				70A500000000000000000027 /* TomsTimeWidgets Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				70A500000000000000000003 /* Widgets */,
+				70A500000000000000000002 /* Shared */,
+			);
+			packageProductDependencies = (
+				70A500000000000000000023 /* TomsTimeWidgets core */,
+			);
+			name = TomsTimeWidgets;
+			productName = TomsTimeWidgets;
+			productReference = 70A50000000000000000000A;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		70A500000000000000000012 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 70A500000000000000000011;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 70A50000000000000000000D;
+			packageReferences = (
+				70A50000000000000000000E /* TomsTimeCore package */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 70A50000000000000000000C;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				70A50000000000000000002B /* TomsTime */,
+				70A500000000000000000013 /* TomsTimeWatch */,
+				70A500000000000000000016 /* TomsTimeWidgets */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		70A50000000000000000001D /* TomsTime Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70A500000000000000000022 /* TomsTimeWatch Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70A500000000000000000027 /* TomsTimeWidgets Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		70A500000000000000000020 /* TomsTimeWatch Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70A500000000000000000025 /* TomsTimeWidgets Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		70A500000000000000000015 /* TomsTime needs TomsTimeWatch */ = {
+			isa = PBXTargetDependency;
+			target = 70A500000000000000000013;
+			targetProxy = 70A500000000000000000014;
+		};
+		70A500000000000000000018 /* TomsTimeWatch needs TomsTimeWidgets */ = {
+			isa = PBXTargetDependency;
+			target = 70A500000000000000000016;
+			targetProxy = 70A500000000000000000017;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		70A50000000000000000000F /* Project Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 70A500000000000000000007;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				ENABLE_TESTABILITY = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		70A500000000000000000010 /* Project Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 70A500000000000000000007;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ENABLE_MODULES = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		70A500000000000000000028 /* TomsTime Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "Tom’s Time";
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TT_BUNDLE_ID)";
+			};
+			name = Debug;
+		};
+		70A500000000000000000029 /* TomsTime Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "Tom’s Time";
+				SDKROOT = iphoneos;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TT_BUNDLE_ID)";
+			};
+			name = Release;
+		};
+		70A50000000000000000002C /* TomsTimeWatch Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "Tom’s Time";
+				SDKROOT = watchos;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+				CODE_SIGN_ENTITLEMENTS = Config/TomsTime.entitlements;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TT_BUNDLE_ID).watchkitapp";
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKWatchOnly = YES;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Sunrise, sunset and tides are worked out for where you are.";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+			name = Debug;
+		};
+		70A50000000000000000002D /* TomsTimeWatch Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "Tom’s Time";
+				SDKROOT = watchos;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+				CODE_SIGN_ENTITLEMENTS = Config/TomsTime.entitlements;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TT_BUNDLE_ID).watchkitapp";
+				INFOPLIST_FILE = "Config/App-Info.plist";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				INFOPLIST_KEY_WKApplication = YES;
+				INFOPLIST_KEY_WKWatchOnly = YES;
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "Sunrise, sunset and tides are worked out for where you are.";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+			};
+			name = Release;
+		};
+		70A50000000000000000002F /* TomsTimeWidgets Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "Tom’s Time";
+				SDKROOT = watchos;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+				CODE_SIGN_ENTITLEMENTS = Config/TomsTime.entitlements;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TT_BUNDLE_ID).watchkitapp.widgets";
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+			};
+			name = Debug;
+		};
+		70A500000000000000000030 /* TomsTimeWidgets Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				MARKETING_VERSION = 1.0;
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				INFOPLIST_KEY_CFBundleDisplayName = "Tom’s Time";
+				SDKROOT = watchos;
+				TARGETED_DEVICE_FAMILY = 4;
+				WATCHOS_DEPLOYMENT_TARGET = 11.0;
+				CODE_SIGN_ENTITLEMENTS = Config/TomsTime.entitlements;
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(TT_BUNDLE_ID).watchkitapp.widgets";
+				INFOPLIST_FILE = "Config/Widgets-Info.plist";
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		70A500000000000000000011 /* Project configs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70A50000000000000000000F /* Project Debug */,
+				70A500000000000000000010 /* Project Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		70A50000000000000000002A /* TomsTime configs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70A500000000000000000028 /* TomsTime Debug */,
+				70A500000000000000000029 /* TomsTime Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		70A50000000000000000002E /* TomsTimeWatch configs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70A50000000000000000002C /* TomsTimeWatch Debug */,
+				70A50000000000000000002D /* TomsTimeWatch Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		70A500000000000000000031 /* TomsTimeWidgets configs */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				70A50000000000000000002F /* TomsTimeWidgets Debug */,
+				70A500000000000000000030 /* TomsTimeWidgets Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		70A50000000000000000000E /* TomsTimeCore package */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = TomsTimeCore;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		70A50000000000000000001E /* TomsTimeWatch core */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TomsTimeCore;
+		};
+		70A500000000000000000023 /* TomsTimeWidgets core */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TomsTimeCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 70A500000000000000000012 /* Project object */;
+}

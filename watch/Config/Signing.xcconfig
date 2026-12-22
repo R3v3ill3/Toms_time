@@ -1,0 +1,8 @@
+// The only file to edit before running on a real watch.
+
+// Your 10-character Team ID, from developer.apple.com/account under Membership details.
+DEVELOPMENT_TEAM =
+
+// Must be unique to you across the App Store. The app group is named after it.
+TT_BUNDLE_ID = app.vercel.tomstime
+TT_APP_GROUP = group.$(TT_BUNDLE_ID)

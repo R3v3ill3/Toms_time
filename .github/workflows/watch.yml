@@ -1,0 +1,28 @@
+name: Watch app
+on:
+  push:
+    paths: ["watch/**", ".github/workflows/watch.yml"]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: macos-15
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift test --package-path watch/TomsTimeCore
+  build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build for the watch simulator
+        run: |
+          set -o pipefail
+          xcodebuild -version
+          xcodebuild -project watch/TomsTime.xcodeproj -scheme TomsTimeWatch \
+            -destination "generic/platform=watchOS Simulator" -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO build | tee build.log | grep -E "error:|warning:|\*\* "
+      - name: Show the end of the log on failure
+        if: failure()
+        run: tail -60 build.log
