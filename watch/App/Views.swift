@@ -79,6 +79,8 @@ struct DialPage: View {
             }
         }
         .padding(.horizontal, 6)
+        .padding(.bottom, 14)
+        .ignoresSafeArea(edges: .bottom)
     }
 }
 
@@ -119,6 +121,7 @@ struct TidePage: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 8)
         }
     }
 }
@@ -137,13 +140,14 @@ struct AboutPage: View {
                     .disabled(model.isLocating)
                 if let message = model.message { Text(message).font(.caption2) }
                 if let tides = model.tides, tides.hasTides {
-                    Text("Tide data: \(tides.provider)" + (tides.station.isEmpty ? "" : ", \(tides.station)")).font(.caption2)
+                    Text("Tide data: \(tides.provider)" + (tides.station.isEmpty ? "" : ", \(tides.station.capitalized)")).font(.caption2)
                 }
                 Text("Heights are in metres from mean sea level. Not for navigation.")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, 8)
         }
     }
 }

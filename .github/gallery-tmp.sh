@@ -21,6 +21,18 @@ struct Gallery: View {
                     SmallView(count: x.tide, level: x.tide?.waterLevel ?? 0, color: Palette.tide, symbol: "water.waves.and.arrow.up").frame(width: 50, height: 50)
                 }
             }
+        } else if page == "formats", let c = s.sun {
+            let r = c.previous.date..<c.next.date, d = TimeDataSource<Date>.currentDate
+            VStack(alignment: .leading) {
+                Text(d, format: .timer(countingDownIn: r, showsHours: true, maxFieldCount: 2))
+                Text(d, format: .timer(countingDownIn: r, showsHours: true, maxFieldCount: 2, maxPrecision: .seconds(1)))
+                Text(d, format: .timer(countingDownIn: r, showsHours: true, maxFieldCount: 3, maxPrecision: .seconds(60)))
+                Text(d, format: .offset(to: c.next.date, allowedFields: [.hour, .minute], maxFieldCount: 2, sign: .never))
+                Text(timerInterval: r, countsDown: true)
+                Gauge(value: 0.4) { Image(systemName: "sun.max.fill") } currentValueLabel: {
+                    Text(timerInterval: r, countsDown: true).monospacedDigit().minimumScaleFactor(0.3).lineLimit(1)
+                }.gaugeStyle(.accessoryCircular)
+            }.font(.footnote)
         } else { RootView() }
     }
 }
@@ -31,9 +43,9 @@ id=$(xcrun simctl list devices available | grep -m1 "Ultra" | grep -oE '[0-9A-F-
 xcrun simctl bootstatus $id -b > /dev/null
 xcrun simctl install $id build/Build/Products/Debug-watchsimulator/TomsTimeWatch.app
 b=app.vercel.tomstime.watchkitapp
-for pg in main tide about widgets; do
+for pg in main tide formats; do
   SIMCTL_CHILD_TT_PAGE=$pg SIMCTL_CHILD_TT_PLACE="-28.15,153.50,Coolangatta" xcrun simctl launch --terminate-running-process $id $b
-  sleep 12
+  sleep 8
   xcrun simctl io $id screenshot $pg.png
   echo "IMG $pg"; base64 -b 3000 -i $pg.png | sed 's/^/B64 /'; echo "END $pg"
 done
