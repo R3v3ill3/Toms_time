@@ -42,14 +42,12 @@ struct Provider: TimelineProvider {
 // MARK: Pieces
 
 /// A counter that ticks by itself between timeline entries, as "5:03:09".
-/// `short` drops the seconds while there are hours to show.
-func ticker(_ count: Count, short: Bool = false) -> Text {
+/// Do not limit its fields or precision to drop the seconds: watchOS then writes "5 hours, 3 minutes", which does not fit.
+func ticker(_ count: Count) -> Text {
     let range = count.previous.date..<count.next.date
-    // Leave maxPrecision alone: at a minute watchOS switches to words ("1 hour") that do not fit.
-    let fields = short ? 2 : 3
     let text = count.isCountingUp
-        ? Text(TimeDataSource<Date>.currentDate, format: .timer(countingUpIn: range, showsHours: true, maxFieldCount: fields))
-        : Text(TimeDataSource<Date>.currentDate, format: .timer(countingDownIn: range, showsHours: true, maxFieldCount: fields))
+        ? Text(TimeDataSource<Date>.currentDate, format: .timer(countingUpIn: range))
+        : Text(TimeDataSource<Date>.currentDate, format: .timer(countingDownIn: range))
     return text.monospacedDigit()
 }
 
@@ -70,21 +68,21 @@ struct SmallView: View {
         if let count {
             switch family {
             case .accessoryInline:
-                Label { ticker(count, short: true) + Text(" \(count.caption)") } icon: { Image(systemName: symbol) }
+                Label { ticker(count) + Text(" \(count.caption)") } icon: { Image(systemName: symbol) }
             case .accessoryCorner:
                 Image(systemName: symbol)
                     .font(.title2)
                     .foregroundStyle(color)
                     .widgetAccentable()
                     .widgetLabel {
-                        Gauge(value: level) { Text(count.caption) } currentValueLabel: { ticker(count, short: true) }
+                        Gauge(value: level) { Text(count.caption) } currentValueLabel: { ticker(count) }
                             .tint(color)
                     }
             default:
                 Gauge(value: level) {
                     Image(systemName: symbol)
                 } currentValueLabel: {
-                    ticker(count, short: true).minimumScaleFactor(0.5)
+                    ticker(count).minimumScaleFactor(0.4).lineLimit(1)
                 }
                 .gaugeStyle(.accessoryCircular)
                 .tint(color)

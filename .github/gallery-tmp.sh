@@ -21,19 +21,6 @@ struct Gallery: View {
                     SmallView(count: x.tide, level: x.tide?.waterLevel ?? 0, color: Palette.tide, symbol: "water.waves.and.arrow.up").frame(width: 50, height: 50)
                 }
             }
-        } else if page == "formats" {
-            VStack {
-                ForEach([2.3, 10.4, 0.2], id: \.self) { h in
-                    let c = Count(at: .now, events: [ClockEvent(date: .now.addingTimeInterval(-h * 3600 - 9000), kind: .low), ClockEvent(date: .now.addingTimeInterval(h * 3600), kind: .high)])!
-                    HStack {
-                        ForEach([true, false], id: \.self) { short in
-                            Gauge(value: 0.6) { Image(systemName: "water.waves") } currentValueLabel: { ticker(c, short: short).minimumScaleFactor(0.4).lineLimit(1) }
-                                .gaugeStyle(.accessoryCircular).tint(Palette.tide).frame(width: 50, height: 50)
-                        }
-                        ticker(c, short: true).font(.caption2)
-                    }
-                }
-            }
         } else { RootView() }
     }
 }
@@ -44,7 +31,7 @@ id=$(xcrun simctl list devices available | grep -m1 "Ultra" | grep -oE '[0-9A-F-
 xcrun simctl bootstatus $id -b > /dev/null
 xcrun simctl install $id build/Build/Products/Debug-watchsimulator/TomsTimeWatch.app
 b=app.vercel.tomstime.watchkitapp
-for pg in main tide widgets formats; do
+for pg in main widgets; do
   SIMCTL_CHILD_TT_PAGE=$pg SIMCTL_CHILD_TT_PLACE="-28.15,153.50,Coolangatta" xcrun simctl launch --terminate-running-process $id $b
   sleep 8
   xcrun simctl io $id screenshot $pg.png
