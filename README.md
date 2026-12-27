@@ -30,6 +30,7 @@ A second, separate page at `/pale-ale/`: the five closest places pouring Coopers
 - The feed is not a published API, so it can change without notice. If the function fails, or on a host without functions, the page uses the saved copy in `pale-ale/venues.json`. Refresh it with `node api/pale-ale.js > pale-ale/venues.json`.
 - Cleaning done by the function: names and addresses are put in title case (the feed is in capitals); venues whose coordinates fall outside their own state are dropped (the feed places a few in Ireland and the USA); phone numbers without an area code get the state's code, and numbers that still are not valid are left out.
 - The nearest five are worked out in the browser, so the device's location is not sent anywhere. A typed suburb or postcode is looked up with [Nominatim](https://nominatim.openstreetmap.org/) (OpenStreetMap), one request per search.
+- Colours: the greens and off-white are the ones on Coopers' Original Pale Ale product page, with amber for the beer; the page follows the device's light or dark setting. It uses no Coopers logo or typeface. Headings are Archivo and text is Inter, from Google Fonts.
 - The page is unofficial and says so. The list shows what Coopers records, not what is pouring today.
 
 ## Hosting
