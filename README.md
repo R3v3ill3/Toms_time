@@ -21,6 +21,17 @@ A clock that counts from the sun and the tide instead of from midnight.
 - Themes: a small picker above the footer switches between Classic, Steampunk, Starship, Cartoon donut, Paper cutout and Sunset stripes. The choice is remembered in the browser, and each theme's fonts load only when it is chosen.
 - Icons: `favicon.svg` and `favicon-32.png` for browser tabs, `apple-touch-icon.png` for the iPhone Home Screen, and `manifest.webmanifest` with `icon-192.png` and `icon-512.png` for Android.
 
+## Nearest Pale
+
+A second, separate page at `/pale-ale/`: the five closest places pouring Coopers Original Pale Ale on tap.
+
+- `pale-ale/index.html` asks for the device's location (or takes a typed suburb or postcode), then lists the five nearest venues with distance, compass direction, a directions link and a call link.
+- The venue list comes from the "Find our beers" page on coopers.com.au, which is a Progus Store Locator widget. Its feed has every stockist of every beer (about 12,000 venues, 6.6 MB). The serverless function `api/pale-ale.js` keeps only the venues tagged "Original Pale Ale Draught" (about 2,000) and trims them to about 200 KB. Vercel's CDN keeps the answer for a day.
+- The feed is not a published API, so it can change without notice. If the function fails, or on a host without functions, the page uses the saved copy in `pale-ale/venues.json`. Refresh it with `node api/pale-ale.js > pale-ale/venues.json`.
+- Cleaning done by the function: names and addresses are put in title case (the feed is in capitals); venues whose coordinates fall outside their own state are dropped (the feed places a few in Ireland and the USA); phone numbers without an area code get the state's code, and numbers that still are not valid are left out.
+- The nearest five are worked out in the browser, so the device's location is not sent anywhere. A typed suburb or postcode is looked up with [Nominatim](https://nominatim.openstreetmap.org/) (OpenStreetMap), one request per search.
+- The page is unofficial and says so. The list shows what Coopers records, not what is pouring today.
+
 ## Hosting
 
 Any static host works. On Vercel, import the repo and leave the build settings empty. On GitHub Pages, serve from the `main` branch root.
